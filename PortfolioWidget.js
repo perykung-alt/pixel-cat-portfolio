@@ -78,7 +78,7 @@ function catGrid(mood, breed) {
 // @shared-end
 
 // ---------- เวอร์ชัน & อัปเดตอัตโนมัติ ----------
-const VERSION = "6.8.0";
+const VERSION = "6.9.0";
 const REPO = "perykung-alt/pixel-cat-portfolio";
 const UPDATE_BASE = `https://raw.githubusercontent.com/${REPO}/main/`;
 const REPO_URL = `https://github.com/${REPO}`;
@@ -618,6 +618,42 @@ const PLAY = {
   normal: ["walk", "loaf", "groom", "watchFly", "yarn", "stretch", "walk"],
   sad: ["sulk", "loaf", "sulk", "walk", "groom"],
 };
+// ================= เทศกาลตลอดปี (v6.9) — แมวแต่งตัว + ห้องเปลี่ยนบรรยากาศ =================
+const FESTIVALS = {
+  newyear: { name: "ปีใหม่", emoji: "🎆", greet: "สวัสดีปีใหม่! ขอให้พอร์ตเขียวทั้งปี 🎉" },
+  cny: { name: "ตรุษจีน", emoji: "🧧", greet: "ซินเจียยู่อี่ ซินนี้ฮวดใช้! 🧧" },
+  valentine: { name: "วาเลนไทน์", emoji: "💝", greet: "รักพอร์ตเหมือนรักแมวนะ 💝" },
+  songkran: { name: "สงกรานต์", emoji: "💦", greet: "สุขสันต์วันสงกรานต์! สาดน้ำคลายร้อน 💦" },
+  halloween: { name: "ฮาโลวีน", emoji: "🎃", greet: "Trick or treat! ขอขนมเป็นปันผลนะ 🎃" },
+  loykrathong: { name: "ลอยกระทง", emoji: "🪷", greet: "ลอยความขาดทุนไปกับสายน้ำ 🪷" },
+  christmas: { name: "คริสต์มาส", emoji: "🎄", greet: "เมอร์รี่คริสต์มาส! ขอของขวัญเป็นหุ้นเด้ง 🎄" },
+};
+const FEST_ORDER = ["newyear", "cny", "loykrathong", "songkran", "halloween", "valentine", "christmas"];
+const CNY_DATES = ["2026-02-17", "2027-02-06", "2028-01-26", "2029-02-13", "2030-02-03", "2031-01-23"];
+// คืนพระจันทร์เต็มดวงในเดือน พ.ย. (ลอยกระทง ≈ ขึ้น 15 ค่ำ เดือน 12) คำนวณจากรอบจันทร์ 29.53 วัน
+function loyKrathong(year) {
+  const syn = 29.530588853, ref = Date.UTC(2000, 0, 21, 4, 40); // จันทร์เต็มดวงอ้างอิง
+  const mid = Date.UTC(year, 10, 15), n = Math.round((mid - ref) / 864e5 / syn);
+  let fm = ref + n * syn * 864e5;
+  if (new Date(fm + 7 * 3600e3).getUTCMonth() !== 10) fm += (new Date(fm).getUTCMonth() < 10 ? 1 : -1) * syn * 864e5;
+  return bkkParts(fm).ymd;
+}
+const LOY_FIXED = { 2026: "2026-11-24" }; // ปีที่ตรวจกับประกาศแล้ว
+function festivalAt(nowMs = Date.now(), setting) {
+  if (setting === "off") return null;
+  if (setting && FESTIVALS[setting]) return setting; // เลือกเอง/ดูตัวอย่าง
+  const p = bkkParts(nowMs), md = p.ymd.slice(5), y = p.y;
+  const near = (iso, before, after) => { const d = (Date.parse(p.ymd) - Date.parse(iso)) / 864e5; return d >= -before && d <= after; };
+  if (md >= "12-30" || md <= "01-03") return "newyear";
+  if (CNY_DATES.some((d) => near(d, 2, 4))) return "cny";
+  if (near(LOY_FIXED[y] || loyKrathong(y), 2, 1)) return "loykrathong";
+  if (md >= "04-10" && md <= "04-16") return "songkran";
+  if (md >= "10-24" && md <= "10-31") return "halloween";
+  if (md >= "02-12" && md <= "02-15") return "valentine";
+  if (md >= "12-01" && md <= "12-29") return "christmas";
+  return null;
+}
+
 function catActivity(S, settings, nowMs = Date.now()) {
   const M = markets(nowMs), mood = catMood(S), H = holdsMarkets(S, settings);
   const seed = Math.floor(nowMs / (10 * 60e3));
@@ -710,6 +746,8 @@ function briefText(S, settings, slot) {
   const face = S.dayPct >= 1 ? "😸" : S.dayPct > 0 ? "😺" : S.dayPct <= -1 ? "🙀" : "🐱";
   const title = `${face} ${nm} สรุปพอร์ต${when} · ฿${compact(S.total)}`;
   const lines = [`${slot === "morning" ? "รอบล่าสุด" : "วันนี้"} ${signed(S.day)} ฿ (${pctStr(S.dayPct)}) · กำไรรวม ${signed(S.pl)} ฿ (${pctStr(S.plPct)})`];
+  const fst = festivalAt(Date.now(), settings && settings.fest);
+  if (fst) lines.push(FESTIVALS[fst].greet);
   if (settings && settings._dcaTodo) lines.push(`📜 เควส DCA เดือนนี้ยังไม่ทำ (เหลือ ${settings._dcaTodo} วัน)`);
   const cs = CAT_ORDER.filter((c) => S.cats[c].value > 0).map((c) => {
     const x = S.cats[c], prev = x.value - x.day;
@@ -1632,7 +1670,10 @@ function makeCatEngine(SPR) {
   const staticCache = new Map();
 
   function renderScene(P0, S) {
-    const { w, h } = S, hour = S.hour, sky = SKY(hour), night = !!sky.night;
+    const { w, h } = S, hour = S.hour, F0 = S.fest || null;
+    let sky = SKY(hour);
+    if (F0 === "halloween") sky = sky.night ? { top: "#160C2A", bot: "#4A2560", night: 1 } : { top: "#6A3D8F", bot: "#FFB070", dawn: 1 }; // ฟ้าม่วงส้มฮาโลวีน
+    const night = !!sky.night;
     const T = Math.max(5, Math.round(h * 0.1)), Hw = Math.max(12, Math.round(h * 0.29));
     const SS = Math.min(Math.floor((h - Hw - T - 3) * 2), w - 6);
     const A = Math.round(SS * 0.55), Bd = SS - A, k = SS / 110;
@@ -1648,8 +1689,8 @@ function makeCatEngine(SPR) {
     const bowl = { x: A - Math.max(6, Math.round(8 * k)), y: Math.max(7, Math.round(Bd * 0.2)) }; // ฝั่งขวาของจอ ใต้ต้นไม้ นอกทางเดินแมว
 
     // ---------- เลเยอร์นิ่ง (cache) ----------
-    const decor = S.decor || [];
-    const key = [w, h, Math.floor(hour), S.chartUp !== false, S.activity === "watchUS", decor.join(",")].join("|");
+    const decor = S.decor || [], F = S.fest || null;
+    const key = [w, h, Math.floor(hour), S.chartUp !== false, S.activity === "watchUS", decor.join(","), F].join("|");
     let base = staticCache.get(key);
     if (!base) {
       const fb = new Array(w * h).fill(null);
@@ -1732,9 +1773,9 @@ function makeCatEngine(SPR) {
       }, "#6B3E22", "#3B2418");
       // ต้นไม้กระถาง มุมขวา
       const plx = A - Math.max(6, Math.round(8 * k)), pls = Math.max(4, Math.round(5 * k));
-      box(plx, 1, 0, pls, pls, pls * 0.9, "#5E3820", "#D9824A", "#B5683A", "#3B2418");
-      box(plx - 1, 0, pls * 0.9, pls + 2, pls + 2, pls * 1.2, (u, v) => (hash(Math.floor(u), Math.floor(v), 2) > 0.7 ? "#9BD066" : "#6FAE48"), "#5E9E3E", "#467E2E", "#2A4A1E");
-      box(plx + 0.5, 1.5, pls * 2.1, pls - 1, pls - 1, pls * 0.7, "#9BD066", "#6FAE48", "#518E36", "#2A4A1E");
+      if (F !== "christmas") box(plx, 1, 0, pls, pls, pls * 0.9, "#5E3820", "#D9824A", "#B5683A", "#3B2418");
+      if (F !== "christmas") box(plx - 1, 0, pls * 0.9, pls + 2, pls + 2, pls * 1.2, (u, v) => (hash(Math.floor(u), Math.floor(v), 2) > 0.7 ? "#9BD066" : "#6FAE48"), "#5E9E3E", "#467E2E", "#2A4A1E");
+      if (F !== "christmas") box(plx + 0.5, 1.5, pls * 2.1, pls - 1, pls - 1, pls * 0.7, "#9BD066", "#6FAE48", "#518E36", "#2A4A1E");
       // พรม
       face([path.x0 - 3, path.y0 - 3, 0], [1, 0, 0], [0, 1, 0], path.x1 - path.x0 + 6, path.y1 - path.y0 + 6, (u, v) => {
         const W2 = path.x1 - path.x0 + 6, H2 = path.y1 - path.y0 + 6;
@@ -1795,6 +1836,67 @@ function makeCatEngine(SPR) {
         const gs = catSprite("sit", 0.25, "gold", 0, Math.max(0.3, sc * 0.55), { eyes: "happy" });
         const ox2 = X(gx + 0.5, gy + 0.5), oy2 = Y(gx + 0.5, gy + 0.5, ph);
         for (const [x, y, c] of gs.pix) put(ox2 + x, oy2 + y, c);
+      }
+
+      // ===== ของตกแต่งตามเทศกาล (ห้อง) ===== (fk = ขนาดของตกแต่ง ใหญ่กว่าเฟอร์นิเจอร์นิด ให้เห็นชัดในวิดเจ็ต)
+      const fk = k * 1.5;
+      if (F === "christmas") { // ต้นคริสต์มาสแทนกระถางต้นไม้ + กล่องของขวัญ + หิมะบนขอบผนัง
+        const tx = plx + pls / 2, ty = 1 + pls / 2, lv = [[8, 0], [6.4, 3.6], [4.6, 7.2], [2.8, 10.4]].map(([r, z]) => [r * fk, z * fk]);
+        box(tx - 1, ty - 1, 0, 2, 2, 3 * fk, "#7A4A2A", "#6B3E22", "#5E3820", null);
+        for (const [r, z] of lv) box(tx - r / 2, ty - r / 2, 2.5 * fk + z, r, r, 3.6 * fk, (u, v) => (hash(Math.floor(u), Math.floor(v), 41) > 0.84 ? ["#FF5A5A", "#FFE38A", "#7FD0FF"][Math.floor(hash(Math.floor(u), Math.floor(v), 42) * 3)] : "#3E9A4A"),
+          (u, v) => (hash(Math.floor(u), Math.floor(v), 43) > 0.82 ? ["#FF5A5A", "#FFE38A", "#7FD0FF"][Math.floor(hash(Math.floor(u), Math.floor(v), 44) * 3)] : "#2F7E3A"), (u, v) => (hash(Math.floor(u), Math.floor(v), 45) > 0.85 ? "#FFE38A" : "#246A30"), "#1E4A22");
+        box(tx - 1, ty - 1, 2.5 * fk + 15 * fk, 2, 2, 2, "#FFE38A", "#F2C230", "#C8901E", "#6B4A10");
+        const g = [[plx - 5, 3, "#E2464F", "#FFE38A"], [plx - 3, 7, "#5BC0F0", "#FFFFFF"], [plx + 2, pls + 3, "#86B84E", "#E2464F"]];
+        for (const [gx, gy, c1, c2] of g) { box(gx, gy, 0, 3 * fk, 3 * fk, 2.6 * fk, (u, v) => (Math.abs(u - 1.5 * fk) < 0.5 || Math.abs(v - 1.5 * fk) < 0.5 ? c2 : c1), (u) => (Math.abs(u - 1.5 * fk) < 0.5 ? c2 : shade(c1, -0.1)), (u) => (Math.abs(u - 1.5 * fk) < 0.5 ? c2 : shade(c1, -0.25)), "#3B2418"); }
+        face([-2, 0, Hw], [1, 0, 0], [0, 1, 0], 2, Bd, "#FFFFFF"); face([0, -2, Hw], [1, 0, 0], [0, 1, 0], A, 2, "#FFFFFF");
+        for (let u = 1; u < A; u += 3) put(X(u, 0), Y(u, 0, Hw - 1), ["#FF5A5A", "#FFE38A", "#7FD0FF", "#86E07A"][Math.floor(u / 3) % 4]);
+        for (let v = 1; v < Bd; v += 3) put(X(0, v), Y(0, v, Hw - 1), ["#FF5A5A", "#FFE38A", "#7FD0FF", "#86E07A"][Math.floor(v / 3) % 4]);
+      }
+      if (F === "halloween") { // ฟักทองหน้ายิ้ม 3 ลูก + ใยแมงมุมมุมห้อง
+        for (const [px3, py3, sz] of [[plx - 4, 4, 4.5], [path.x1 + 1, Bd - 7, 3.5], [bed.x + bed.dx + 2, bed.y - 4, 3]]) {
+          const z3 = sz * fk;
+          box(px3, py3, 0, z3, z3, z3 * 0.85, "#FF9A3A", (u, v) => ((Math.abs(u - z3 * 0.3) < 0.5 || Math.abs(u - z3 * 0.7) < 0.5) && Math.abs(v - z3 * 0.55) < 0.5) || (v > z3 * 0.15 && v < z3 * 0.3 && u > z3 * 0.2 && u < z3 * 0.8) ? "#FFE36A" : "#F07A1E", "#C85A12", "#5A2A08");
+          box(px3 + z3 / 2 - 0.5, py3 + z3 / 2 - 0.5, z3 * 0.85, 1, 1, 1, "#4E8E3A", "#3E762E", "#2A4A1E", null);
+        }
+        for (let i = 0; i < 6; i++) line([0, 0, Hw], [0, i * 1.6 * fk, Hw - (6 - i) * 1.6 * fk], "#E8E0F0");
+        for (const rr of [3, 6]) line([0, rr * fk, Hw], [0, 0, Hw - rr * fk], "#E8E0F0");
+      }
+      if (F === "cny") { // โคมแดงห้อยผนัง + ส้มมงคล + อั่งเปา
+        for (const [u0, wall] of [[A * 0.3, "R"], [A * 0.72, "R"], [Bd * 0.3, "L"], [Bd * 0.75, "L"]]) {
+          const lx2 = wall === "R" ? u0 : 1, ly2 = wall === "R" ? 1 : u0, lz = Hw * 0.62;
+          line([lx2 + 1, ly2 + 1, Hw], [lx2 + 1, ly2 + 1, lz + 4 * fk], "#5E3820");
+          box(lx2, ly2, lz, 2.4 * fk, 2.4 * fk, 3.4 * fk, "#E2464F", (u, v) => (v < 0.6 || v > 3.4 * fk - 0.6 ? "#F2C230" : "#D93040"), (u, v) => (v < 0.6 || v > 3.4 * fk - 0.6 ? "#C8901E" : "#A8202E"), "#5A1018");
+          line([lx2 + 1, ly2 + 1, lz], [lx2 + 1, ly2 + 1, lz - 2.5 * fk], "#F2C230");
+        }
+        box(path.x1 + 1, Bd - 7, 0, 4 * fk, 4 * fk, 1.2, "#C8901E", "#A8762A", "#8A5E1E", "#5A3A0C");
+        for (let i = 0; i < 4; i++) box(path.x1 + 1.5 + (i % 2) * 2 * fk, Bd - 6.5 + Math.floor(i / 2) * 2 * fk, 1.2, 1.6 * fk, 1.6 * fk, 1.6 * fk, "#FFA43A", "#F28A1E", "#D06A10", "#7A3A08");
+        box(bed.x + 3, bed.y + bed.dy * 0.6, bed.h + 2, 3 * fk, 1.8 * fk, 0.4, "#E2464F", "#C7353F", "#9E2A3A", "#5A1018");
+      }
+      if (F === "newyear") { // ลูกโป่งหลากสี + ธงราวสามเหลี่ยม
+        for (const [bx2, by2, c] of [[2, Bd * 0.48, "#FF5A7A"], [3.5, Bd * 0.4, "#5BC0F0"], [A * 0.62, 2, "#FFE38A"], [A * 0.8, 3, "#86E07A"]]) {
+          const bz2 = Hw * 0.55;
+          line([bx2 + 1, by2 + 1, 0.5], [bx2 + 1, by2 + 1, bz2], "#8A8A8A");
+          box(bx2, by2, bz2, 2.6 * fk, 2.6 * fk, 3.2 * fk, shade(c, 0.25), c, shade(c, -0.25), shade(c, -0.6));
+        }
+        for (let u = 1; u < A - 1; u += 3) face([u, 0.1, Hw - 3], [1, 0, 0], [0, 0, 1], 2.4, 2.4, (uu, vv) => (vv >= 2.4 - (1.2 - Math.abs(uu - 1.2)) * 2 ? ["#FF5A7A", "#FFE38A", "#5BC0F0", "#86E07A"][Math.floor(u / 3) % 4] : null));
+      }
+      if (F === "valentine") { // พรมหัวใจ + หัวใจแปะผนัง
+        const cx2 = (path.x0 + path.x1) / 2, cy2 = (path.y0 + path.y1) / 2, R2 = Math.min(path.x1 - path.x0, path.y1 - path.y0) * 0.32;
+        face([cx2 - R2 * 1.3, cy2 - R2 * 1.3, 0.05], [1, 0, 0], [0, 1, 0], R2 * 2.6, R2 * 2.6, (u, v) => { const x = (u - R2 * 1.3) / R2, y = (v - R2 * 1.3) / R2; const q = x * x + y * y - 1; return q * q * q - x * x * y * y * y < 0 ? "#FF7AA2" : null; });
+        for (const [u0, z0] of [[A * 0.2, Hw * 0.6], [A * 0.85, Hw * 0.7]]) face([u0, 0.1, z0], [1, 0, 0], [0, 0, 1], 4, 4, (u, v) => { const x = (u - 2) / 2, y = (v - 2.2) / 2; const q = x * x + y * y - 1; return q * q * q - x * x * y * y * y < 0 ? "#E2464F" : null; });
+      }
+      if (F === "songkran") { // ขันเงินลอยดอกมะลิ + ปืนฉีดน้ำ + พวงมาลัยบนผนัง
+        const sx2 = path.x1 + 1, sy2 = Bd - 7, z4 = 4 * fk;
+        box(sx2, sy2, 0, z4, z4, 2.2 * fk, (u, v) => (u > 0.8 && v > 0.8 && u < z4 - 0.8 && v < z4 - 0.8 ? (hash(Math.floor(u * 2), Math.floor(v * 2), 7) > 0.8 ? "#FFFFFF" : "#7FD8FF") : "#E8ECF2"), "#C9D0DA", "#A0A8B4", "#5E6470");
+        box(bed.x + 4, bed.y + bed.dy * 0.6, bed.h + 2, 4 * fk, 1.5 * fk, 1.5 * fk, "#FFE36A", "#FF8A3A", "#3DA0E8", "#3B2418");
+        for (let i = 0; i < 9; i++) { const u = A * 0.25 + i * 1.6, z = Hw * 0.8 - Math.sin((i / 8) * Math.PI) * 4; put(X(u, 0.1), Y(u, 0.1, z), i % 3 === 1 ? "#FF7AA2" : i % 3 === 2 ? "#FFE38A" : "#FFFFFF"); put(X(u, 0.1), Y(u, 0.1, z) + 1, "#5E9E3E"); }
+      }
+      if (F === "loykrathong") { // กระทงใบตอง (ฐานเขียว กลีบบัว เทียน) บนถาดน้ำ
+        const kx2 = path.x1 - 2, ky2 = Bd - 6, z5 = 5 * fk;
+        face([kx2 - 2, ky2 - 2, 0.05], [1, 0, 0], [0, 1, 0], z5 + 4, z5 + 4, (u, v) => (Math.hypot(u - (z5 + 4) / 2, v - (z5 + 4) / 2) < (z5 + 4) / 2 ? (hash(Math.floor(u), Math.floor(v), 8) > 0.85 ? "#C9F1FF" : "#4FA8E0") : null));
+        box(kx2, ky2, 0, z5, z5, 1.2 * fk, "#5FA348", "#4E8E3A", "#3E762E", "#2A4A1E");
+        box(kx2 + 0.8, ky2 + 0.8, 1.2 * fk, z5 - 1.6, z5 - 1.6, 1.6 * fk, (u, v) => (Math.floor(u + v) % 2 ? "#FFB3C7" : "#FF7AA2"), "#FF8FB0", "#E86A90", "#8A2A4A");
+        box(kx2 + z5 / 2 - 0.5, ky2 + z5 / 2 - 0.5, 2.8 * fk, 1, 1, 2.5 * fk, "#FFF6E0", "#F2E6C8", "#D9CBA8", null);
       }
 
       // กลางคืน: ห้องมืดลง + แสงไฟอุ่น
@@ -1910,11 +2012,59 @@ function makeCatEngine(SPR) {
     }
     for (const f of extras) f();
     const hx = sx0 + Math.round(spr.head[0] * kx), hy = sy0 + Math.round(spr.head[1] * ky);
-    if (decor.includes("crown") && pose !== "sleep") { // มงกุฎบนหัว (DCA 12 เดือน)
+    if (A2 === "sleep") { const zt = Math.floor(t * 3); for (let i = 0; i <= zt; i++) pr("z", hx + 3 + i * 3, hy - 4 - i * 4); }
+    // ===== หมวก/เครื่องประดับตามเทศกาล (วาดบนหัวแมว) =====
+    const HATS = {
+      christmas: ["....W", "...RR", "..RRR.", ".RRRR.", "RRRRRR", "WWWWWW"],
+      newyear: ["..Y..", "..P..", ".BPB.", ".PBP.", "BPBPB"],
+      halloween: ["...KK.", "..KKK.", "..KKK.", ".KKOKK", "KKKKKKK"],
+      cny: [".YYY.", "RRRRR", "RRRRRR"],
+      valentine: ["PP.PP", "PPPPP", ".PPP.", "..P.."],
+      songkran: [".W.W.", "WYWYW", ".W.W."],
+      loykrathong: [".W.W.", "WYWYW", ".W.W."],
+    };
+    const HC = { W: "#FFFFFF", R: "#E2464F", Y: "#FFE38A", P: "#FF7AA2", B: "#5BC0F0", K: "#3A2A4A", O: "#FF9A3A" };
+    if (F && HATS[F] && pose !== "sleep") {
+      const hat = HATS[F], small = F === "songkran" || F === "loykrathong" || F === "valentine";
+      const hw = Math.max(...hat.map((r) => r.length)), hx0 = small ? hx + 1 : hx - Math.floor(hw / 2), hy0 = (small ? hy - 2 : hy - hat.length + 2);
+      hat.forEach((row, y) => { for (let x = 0; x < row.length; x++) if (row[x] !== ".") put(hx0 + x, hy0 + y, tintC ? mix(HC[row[x]], tintC, 0.2) : HC[row[x]]); });
+    } else if (decor.includes("crown") && pose !== "sleep") {
       const CR = ["Y.Y.Y", "YRYRY", "YYYYY"];
       CR.forEach((row, y) => { for (let x = 0; x < 5; x++) if (row[x] !== ".") put(hx - 2 + x, hy - 3 + y, row[x] === "R" ? "#E2464F" : "#F2C230"); });
     }
-    if (A2 === "sleep") { const zt = Math.floor(t * 3); for (let i = 0; i <= zt; i++) pr("z", hx + 3 + i * 3, hy - 4 - i * 4); }
+    // ===== อนุภาคตามเทศกาล (หิมะ คอนเฟตติ ค้างคาว หัวใจ น้ำ โคมลอย พลุ) =====
+    if (F) {
+      const ck = S.clock != null ? S.clock : (S.seed || 0) * 0.37;
+      const sky0 = (x, y) => { x = Math.round(x); y = Math.round(y); return x >= 0 && y >= 0 && x < w && y < h && base.fb[y * w + x] == null; };
+      if (F === "christmas") for (let i = 0; i < 40; i++) {
+        const x = (hash(i, 1, 9) * w + Math.sin(ck * 0.8 + i) * 3), y = ((hash(i, 2, 9) * h + ck * (5 + hash(i, 3, 9) * 6)) % h);
+        put(((x % w) + w) % w, y, "#FFFFFF", sky0(x, y) ? 1 : 0.75);
+      }
+      if (F === "newyear") {
+        for (let i = 0; i < 30; i++) { const x = hash(i, 4, 9) * w + Math.sin(ck * 2 + i) * 2, y = (hash(i, 5, 9) * h + ck * (8 + hash(i, 6, 9) * 8)) % h; put(((x % w) + w) % w, y, ["#FF5A7A", "#FFE38A", "#5BC0F0", "#86E07A", "#FFFFFF"][i % 5]); }
+        for (let f = 0; f < 2; f++) { // พลุ: ขยายวงแล้วจาง
+          const cyc = (ck * 0.5 + f * 0.5) % 1, fx2 = w * (0.18 + f * 0.64), fy2 = h * 0.18, rr = cyc * 12, col = f ? "#FFE38A" : "#FF7AA2";
+          if (cyc < 0.85) for (let a = 0; a < 12; a++) { const x = fx2 + Math.cos((a / 12) * TAU) * rr, y = fy2 + Math.sin((a / 12) * TAU) * rr * 0.8; if (sky0(x, y)) put(x, y, cyc > 0.6 ? mix(col, sky.top, 0.5) : col); }
+        }
+      }
+      if (F === "halloween") for (let i = 0; i < 4; i++) { // ค้างคาวบินเป็นวง
+        const x = w * (0.15 + 0.7 * hash(i, 7, 9)) + Math.sin(ck * 1.3 + i * 2) * 14, y = h * 0.12 + i * 5 + Math.cos(ck * 1.7 + i) * 4, fl = Math.floor(ck * 8 + i) % 2;
+        const BAT = fl ? ["K.....K", "KK.K.KK", ".KKKKK.", "...K..."] : ["...K...", ".KKKKK.", "KK.K.KK", "K.....K"];
+        BAT.forEach((row, yy) => { for (let xx = 0; xx < 7; xx++) if (row[xx] === "K") put(x + xx - 3, y + yy, "#2A1A3A"); });
+      }
+      if (F === "valentine") for (let i = 0; i < 6; i++) { const x = w * hash(i, 8, 9) + Math.sin(ck + i) * 4, y = h - ((ck * 6 + hash(i, 9, 9) * h) % h); pr("heart", x, y); }
+      if (F === "songkran") for (let i = 0; i < 26; i++) { // ละอองน้ำพุ่งเป็นโค้ง
+        const t2 = (ck * 0.9 + i / 26) % 1, x = hx + 10 + t2 * 30 * (i % 2 ? 1 : -1), y = hy - 6 - Math.sin(t2 * Math.PI) * 16 + t2 * 10;
+        put(x, y, i % 4 ? "#7FD8FF" : "#FFFFFF"); put(x, y + 1, "#4FB0F0");
+      }
+      for (let i = 0; i < 3; i++) { const t3 = (ck * 0.7 + i / 3) % 1, x = hx + (i - 1) * 14, y = sy0 + 2; if (t3 < 0.5) for (const [dx, dy] of [[-2, -1], [2, -1], [-1, -2], [1, -2], [0, -3]]) put(x + dx * (1 + t3 * 2), y + dy * (1 + t3 * 2), "#9FE2FF"); }
+      if (F === "loykrathong") { // จันทร์เต็มดวง + โคมลอยขึ้นฟ้า
+        const mx = w * 0.82, my = h * 0.16;
+        for (let yy = -4; yy <= 4; yy++) for (let xx = -4; xx <= 4; xx++) if (xx * xx + yy * yy <= 16 && sky0(mx + xx, my + yy)) put(mx + xx, my + yy, xx * xx + yy * yy > 9 ? "#FFF0B0" : "#FFF8DC");
+        for (let i = 0; i < 12; i++) { const x = w * (0.05 + 0.9 * hash(i, 10, 9)) + Math.sin(ck * 0.6 + i) * 3, y = h * 0.7 - ((ck * 3 + hash(i, 11, 9) * h * 0.7) % (h * 0.7)); if (sky0(x, y)) { put(x, y, "#FFB04A"); put(x + 1, y, "#FFB04A"); put(x, y + 1, "#FFE38A"); put(x + 1, y + 1, "#FF8A3A"); } }
+      }
+      if (F === "cny") for (let i = 0; i < 8; i++) { const x = w * hash(i, 12, 9), y = (hash(i, 13, 9) * h + ck * 7) % h; put(x, y, i % 2 ? "#F2C230" : "#E2464F"); put(x + 1, y, i % 2 ? "#F2C230" : "#E2464F"); }
+    }
     // อีโมตในฟองคำพูดเหนือหัว (สไตล์เกม MMO) — แอปจะโผล่เป็นจังหวะ, widget โชว์ค้าง
     let emo = null;
     if (A2 === "sulk") emo = "dots";
@@ -1996,7 +2146,7 @@ function sceneImage(S, act, settings, wPt, hPt, ptPerCell = 1) {
   CAT_ENGINE.renderScene(P, {
     w: cw, h: ch, activity: act.a, mood: act.mood, sleepy: act.sleepy,
     t: ((sd * 0.618) % 1), ft: ((sd * 0.377) % 1), seed: sd % 97, hour: act.M.bkk.min / 60,
-    catColor: settings.catColor, chartUp: act.a === "watchUS" ? usUp : thUp, decor: settings._decor || [],
+    catColor: settings.catColor, chartUp: act.a === "watchUS" ? usUp : thUp, decor: settings._decor || [], fest: festivalAt(Date.now(), settings.fest),
     catX: Math.round(((sd * 13) % Math.max(1, cw - 34))),
   });
   return dc.getImage();
@@ -2215,7 +2365,8 @@ function buildWidget(S, hist, family, settings) {
   const si = sc.addImage(sceneImage(S, act, settings, 170, 122)); si.imageSize = new Size(170, 122);
   top.addSpacer(9);
   const rc = top.addStack(); rc.layoutVertically();
-  txt(rc, "♥ " + settings.catName + (settings._lv ? ` · Lv.${settings._lv}` : ""), 11, { w: "heavy", lines: 1, scale: 0.7 });
+  const fst = festivalAt(Date.now(), settings.fest);
+  txt(rc, "♥ " + settings.catName + (settings._lv ? ` · Lv.${settings._lv}` : "") + (fst ? " " + FESTIVALS[fst].emoji : ""), 11, { w: "heavy", lines: 1, scale: 0.7 });
   rc.addSpacer(1);
   txt(rc, line, 9, { w: "semi", color: T.sub, lines: 2, scale: 0.6 });
   rc.addSpacer(4);
@@ -2282,7 +2433,7 @@ function animPayload(S, act, settings) {
   for (const [a] of seq.concat([["zoomies"], ["butterfly"]])) lines[a] = actLine(S, Object.assign({}, act, { a }));
   const dot = (st) => (st.open ? "#3CCB6B" : st.state === "pre" || st.state === "break" || st.state === "after" ? "#E8A33A" : "#8A8A8A");
   return {
-    seq, lines, mood: act.mood, sleepy: act.sleepy, cat: settings.catColor, hour: act.M.bkk.min / 60, seed: act.seed % 97, decor: settings._decor || [],
+    seq, lines, mood: act.mood, sleepy: act.sleepy, cat: settings.catColor, hour: act.M.bkk.min / 60, seed: act.seed % 97, decor: settings._decor || [], fest: festivalAt(Date.now(), settings.fest),
     thUp: S ? S.cats.thai.day >= 0 : true, usUp: S ? S.cats.us.day + S.cats.fund.day >= 0 : true,
     mk: [{ n: "🇹🇭 SET", l: act.M.th.label, c: dot(act.M.th) }, { n: "🇺🇸 US", l: act.M.us.label, c: dot(act.M.us) }],
   };
@@ -2300,7 +2451,7 @@ function startScene(cv,cw,ch,A,onLine){
     if(tap&&now<tap.until){a=tap.a;el=(now-tap.t0)/1000}else{tap=null;let cur=A.seq[idx];el=(now-t0)/1000;if(el>cur[1]){idx=(idx+1)%A.seq.length;t0=now;el=0}a=A.seq[idx][0]}
     const per=PER[a]||4,t=(el%per)/per,ft=((now/1000)%(FT[a]||2))/(FT[a]||2);
     ctx.clearRect(0,0,cv.width,cv.height);
-    ENGINE.renderScene(P,{decor:A.decor||[],clock:now/1000,w:cw,h:ch,activity:a,mood:tap?'happy':A.mood,sleepy:A.sleepy,t,ft,seed:A.seed,hour:A.hour,catColor:A.cat,chartUp:a==='watchUS'?A.usUp:A.thUp,catX:Math.round((cw-34)*.35)});
+    ENGINE.renderScene(P,{fest:A.fest||null,decor:A.decor||[],clock:now/1000,w:cw,h:ch,activity:a,mood:tap?'happy':A.mood,sleepy:A.sleepy,t,ft,seed:A.seed,hour:A.hour,catColor:A.cat,chartUp:a==='watchUS'?A.usUp:A.thUp,catX:Math.round((cw-34)*.35)});
     const ln=tap?'เมี้ยว! เล่นด้วยกัน~':(A.lines[a]||'');if(ln!==lastLine&&onLine){lastLine=ln;onLine(ln)}
   }
   frame();setInterval(frame,90);
@@ -2862,7 +3013,7 @@ async function pickCat(current) {
 }
 async function catFlow(data) {
   const st = data.settings;
-  const i = await ask("🐱 ตั้งค่าแมว", `ชื่อ: ${st.catName} · สี: ${CAT_COLORS[st.catColor]}`, ["ตั้งชื่อแมว", "เลือกพันธุ์ / สีแมว (มีรูปตัวอย่าง)", "ธีม widget"]);
+  const i = await ask("🐱 ตั้งค่าแมว", `ชื่อ: ${st.catName} · สี: ${CAT_COLORS[st.catColor]}`, ["ตั้งชื่อแมว", "เลือกพันธุ์ / สีแมว (มีรูปตัวอย่าง)", "ธีม widget", `🎉 เทศกาล (${st.fest === "off" ? "ปิด" : st.fest && FESTIVALS[st.fest] ? FESTIVALS[st.fest].name : "อัตโนมัติ"})`]);
   if (i === 0) {
     const a = new Alert(); a.title = "ชื่อแมว"; a.addTextField("ชื่อ", st.catName);
     a.addAction("บันทึก"); a.addCancelAction("ยกเลิก");
@@ -2874,6 +3025,11 @@ async function catFlow(data) {
     const modes = [["auto", "อัตโนมัติ (ตามโหมดมืด/สว่าง)"], ["light", "กระดาษครีม (สว่าง)"], ["dark", "ราตรีม่วง (มืด)"]];
     const j = await ask("ธีม widget", null, modes.map(([k, n]) => (k === st.theme ? "✓ " : "") + n));
     if (j >= 0) st.theme = modes[j][0];
+  } else if (i === 3) {
+    const opts = [["auto", "อัตโนมัติตามวันจริง"], ["off", "ปิดเทศกาล"], ...FEST_ORDER.map((k) => [k, `ลองดู: ${FESTIVALS[k].emoji} ${FESTIVALS[k].name}`])];
+    const now = festivalAt(Date.now());
+    const j = await ask("🎉 เทศกาล", `แมวแต่งตัว + ห้องเปลี่ยนตามเทศกาลอัตโนมัติ\nตอนนี้: ${now ? FESTIVALS[now].emoji + " " + FESTIVALS[now].name : "ไม่มีเทศกาล"}\n(เลือก "ลองดู" = ค้างธีมนั้นไว้จนกว่าจะเปลี่ยนกลับเป็นอัตโนมัติ)`, opts.map(([k, n]) => ((st.fest || "auto") === k ? "✓ " : "") + n));
+    if (j >= 0) st.fest = opts[j][0] === "auto" ? undefined : opts[j][0];
   } else return;
   writeJSON(F_DATA, data);
 }

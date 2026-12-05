@@ -316,10 +316,11 @@ function startRoom() {
       clock: now / 1000, w: cw, h: ch, activity: a, mood: room.tap ? "happy" : act.mood, sleepy: act.sleepy, t, ft, seed: act.seed % 97,
       hour: markets().bkk.min / 60, catColor: data.settings.catColor,
       chartUp: a === "watchUS" ? (S ? S.cats.us.day + S.cats.fund.day >= 0 : true) : (S ? S.cats.thai.day >= 0 : true),
-      decor: (data.game && data.game.decor) || [], squash,
+      decor: (data.game && data.game.decor) || [], squash, fest: festivalAt(Date.now(), data.settings.fest),
       fx: room.fx.map((f) => Object.assign({}, f, { age: (now - f.t0) / 1000 })),
     });
-    const ln = room.tap ? "เมี้ยว! เล่นด้วยกัน~" : actLine(S, Object.assign({}, act, { a }));
+    const fst = festivalAt(Date.now(), data.settings.fest);
+    const ln = room.tap ? "เมี้ยว! เล่นด้วยกัน~" : fst && Math.floor(now / 9000) % 3 === 0 ? FESTIVALS[fst].greet : actLine(S, Object.assign({}, act, { a }));
     if (ln !== lastLine) { lastLine = ln; typeSay(ln); }
   }
   frame();
@@ -359,7 +360,8 @@ function pixelDonut(cv) {
 }
 function renderHome() {
   const st = data.settings, M = markets();
-  $("catname").textContent = `♥ ${st.catName} · เลี้ยงมา ${catAgeDays(hist)} วัน`;
+  const fst = festivalAt(Date.now(), st.fest);
+  $("catname").textContent = `♥ ${st.catName} · เลี้ยงมา ${catAgeDays(hist)} วัน${fst ? ` · ${FESTIVALS[fst].emoji} ช่วง${FESTIVALS[fst].name}` : ""}`;
   renderGame();
   const dot = (s) => (s.open ? "#3CCB6B" : ["pre", "break", "after"].includes(s.state) ? "#E8A33A" : "#8A8A8A");
   $("mk").innerHTML = [["🇹🇭 SET", M.th], ["🇺🇸 US", M.us]].map(([n, s]) => `<div><span class="dot" style="background:${dot(s)}"></span><b>${n}</b> ${esc(s.label)}</div>`).join("");
@@ -744,6 +746,8 @@ function renderSet() {
   $("sName").value = st.catName;
   renderCatPicker();
   $("sTheme").value = st.theme;
+  $("sFest").innerHTML = [["auto", "อัตโนมัติตามวันจริง"], ["off", "ปิดเทศกาล"], ...FEST_ORDER.map((k) => [k, `ลองดู: ${FESTIVALS[k].emoji} ${FESTIVALS[k].name}`])].map(([k, n]) => `<option value="${k}">${n}</option>`).join("");
+  $("sFest").value = st.fest || "auto";
   $("sGoal").value = st.goal || "";
   $("sNotify").checked = st.notify !== false;
   $("sDca").value = st.dcaAmount || "";
@@ -759,6 +763,7 @@ function bindSet() {
     const st = data.settings;
     st.catName = ($("sName").value.trim() || "ส้มจี๊ด").slice(0, 12);
     st.theme = $("sTheme").value;
+    st.fest = $("sFest").value === "auto" ? undefined : $("sFest").value;
     const g = num($("sGoal").value); st.goal = g > 0 ? g : 0;
     st.notify = $("sNotify").checked;
     { const v = num($("sDca").value); st.dcaAmount = v > 0 ? v : 0; }
