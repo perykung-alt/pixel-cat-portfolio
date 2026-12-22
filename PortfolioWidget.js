@@ -78,7 +78,7 @@ function catGrid(mood, breed) {
 // @shared-end
 
 // ---------- เวอร์ชัน & อัปเดตอัตโนมัติ ----------
-const VERSION = "6.9.0";
+const VERSION = "6.10.0";
 const REPO = "perykung-alt/pixel-cat-portfolio";
 const UPDATE_BASE = `https://raw.githubusercontent.com/${REPO}/main/`;
 const REPO_URL = `https://github.com/${REPO}`;
@@ -1564,11 +1564,12 @@ function makeCatEngine(SPR) {
     };
     ell(B, Math.min(B.ry * 0.98, 4.3), bodyCol);
     for (const e of Pz.extra || []) ell(e, e.ry * 1.05, bodyCol);
+    const bodyKeys = new Map([...zb].map(([k, v]) => [k, v.d])); // จำพิกเซลตัว ไว้หาแนวคอ
     // หัว
     // หัวโตแบบ chibi (หัวเกือบเท่าตัว) ยกขึ้นนิดไม่ให้จมตัว
-    const lift = poseName === "sleep" || poseName === "loaf" ? 0.4 : 1.3;
+    const lift = poseName === "sleep" || poseName === "loaf" ? 0.4 : 2.1;
     // หันหน้ามาทางกล้องนิดหนึ่ง (เหมือนตัวละครเกมที่มองผู้เล่น) เมื่อแมวหันมาทางเรา
-    const camF = fx + fy, camS = gx + gy, yaw = camF > 0 ? Math.sign(camS) * 0.5 : 0, cyw = Math.cos(yaw), syw = Math.sin(yaw);
+    const camF = fx + fy, camS = gx + gy, yaw = camF > 0 ? Math.sign(camS) * 0.74 : 0, cyw = Math.cos(yaw), syw = Math.sin(yaw);
     const faceP = (a, y, b) => [hd.x + a * cyw - b * syw, y, a * syw + b * cyw]; // จุดบนหน้า (a=หน้า, b=ข้าง) หมุนตาม yaw
     const hd = Object.assign({}, Pz.head, { x: Pz.head.x + 0.6, y: Pz.head.y - lift }), r = Pz.head.r * 1.38;
     ell({ x: hd.x, y: hd.y, rx: r, ry: r * 0.92, rot: 0 }, r * 1.12, (x2, y2, z2) => {
@@ -1578,6 +1579,7 @@ function makeCatEngine(SPR) {
       if (tabby && y2 < hd.y - r * 0.5 && fa > -r * 0.1 && Math.abs(fb) < r * 0.45 && Math.floor(fb * 1.3 + 20) % 2 === 0) return pal.D;
       return calico ? coat(x2, y2, z2) : pal.O;
     });
+    const headKeys = [...zb].filter(([k, v]) => bodyKeys.get(k) !== v.d).map(([k]) => k);
     // หู
     const ear = bo.ears || Pz.ears || "up";
     const eH = (r / 4.8) * (ear === "fold" ? 1.6 : ear === "small" ? 3.2 : ear === "low" ? 2.6 : ear === "back" ? 3.6 : 4.6);
@@ -1611,11 +1613,26 @@ function makeCatEngine(SPR) {
       const cur = zb.get(e.py * 4096 + e.px);
       return Object.assign(e, { ok: facing > 0.05 * r * sc && cur && cur.d - e.d < 2.2 * Math.max(1, sc * 2), facing });
     }).filter((e) => e.ok);
-    const big = sc * r >= 3.2;
+    const big = sc * r >= 3.2, huge = sc * r >= 4.4;
+    // ปากนูนสีอ่อนรอบจมูก
+    const mz = scr(faceP(r * 1.0, hd.y + r * 0.42, 0));
+    if (huge && !pts && (mz.w[0] - ccx) + (mz.w[1] - ccy) + (mz.w[2] - ccz) > 0.1 * r * sc) {
+      const mc = breed === "black" ? shade(pal.O, 0.2) : pal.L;
+      for (let dy = -1; dy <= 2; dy++) for (let dx = -3; dx <= 3; dx++) if ((dx * dx) / 10 + ((dy - 0.5) * (dy - 0.5)) / 2.6 <= 1) setPx(mz.px + dx, mz.py + dy, mc);
+    }
     const near = eyeAt.length ? Math.max(...eyeAt.map((e) => e.facing)) : 0;
     for (const e of eyeAt) {
       const wide = big && e.facing >= near * 0.7 ? 2 : 1; // ตาข้างไกลแคบลง (มุม 3/4)
       const X = e.px - (wide - 1), Y = e.py - 1;
+      if (huge && (eyes === "open" || eyes === "wide")) { // ตากลมโตสูง 4 พิกเซล มีประกาย
+        const n = wide + 1;
+        for (let i = 0; i < n; i++) for (let j = -1; j <= 2; j++) {
+          if (n > 2 && (j === -1 || j === 2) && (i === 0 || i === n - 1)) continue;
+          setPx(X + i, Y + j, j === -1 ? pal.K : j === 0 ? mix(pal.K, iris2, 0.4) : j === 1 ? iris2 : iris);
+        }
+        setPx(X, Y, "#FFFFFF"); if (n > 2) { setPx(X + 1, Y, "#FFFFFF"); setPx(X + n - 1, Y + 1, mix(iris, "#FFFFFF", 0.55)); }
+        continue;
+      }
       if (eyes === "happy") { setPx(X, Y + 1, pal.K); if (wide > 1) { setPx(X + 1, Y, pal.K); setPx(X + 2, Y + 1, pal.K); } else setPx(X, Y, pal.K); }
       else if (eyes === "closed") { for (let i = 0; i < wide + (big ? 1 : 0); i++) setPx(X + i, Y + 1, pal.K); }
       else if (eyes === "half") { for (let i = 0; i < wide; i++) { setPx(X + i, Y, pal.K); setPx(X + i, Y + 1, iris2); } }
@@ -1638,6 +1655,18 @@ function makeCatEngine(SPR) {
     if (o.blush || S_BLUSH.has(poseName)) for (const sd of [-1, 1]) {
       const bl = scr(faceP(r * 0.72, hd.y + r * 0.45, sd * r * 0.6));
       if ((bl.w[0] - ccx) + (bl.w[1] - ccy) + (bl.w[2] - ccz) > 0.15 * r * sc) { setPx(bl.px, bl.py, mix(pal.P, "#FFFFFF", 0.15)); if (big) setPx(bl.px + 1, bl.py, mix(pal.P, "#FFFFFF", 0.15)); }
+    }
+    // ปลอกคอ + กระดิ่ง: แถบตามแนวใต้คาง (ตรงที่หัวต่อกับตัว)
+    if (breed !== "gold" && sc >= 0.5 && poseName !== "sleep" && poseName !== "loaf") {
+      const inHead = new Set(headKeys), chin = [];
+      for (const k of headKeys) { const below = k + 4096; if (!inHead.has(below) && bodyKeys.has(below)) chin.push(k); }
+      const col = breed === "black" || breed === "gray" || breed === "british" ? "#3FA7E0" : "#E2464F";
+      for (const k of chin) { const a2 = zb.get(k + 4096), b2 = zb.get(k + 8192); if (a2) { a2.c = col; a2.feat = 1; } if (b2 && !inHead.has(k + 8192)) { b2.c = shade(col, -0.3); b2.feat = 1; } }
+      if (chin.length > 2) {
+        const xs = chin.map((k) => ((k % 4096) + 6144) % 4096 - 2048).sort((u, v) => u - v), mid = xs[Math.floor(xs.length * 0.4)];
+        const k = chin.find((c) => ((c % 4096) + 6144) % 4096 - 2048 === mid), bx = mid, by = Math.round((k - mid) / 4096) + 2;
+        for (const [dx, dy, c] of [[0, 0, "#FFF1A8"], [1, 0, "#F2C230"], [0, 1, "#F2C230"], [1, 1, "#B9801A"]]) { const q = zb.get((by + dy) * 4096 + bx + dx); if (q) { q.c = c; q.feat = 1; } }
+      }
     }
     // เส้นขอบ: รอบตัว = K, ขอบซ้อนด้านใน = เข้มลง
     const out = [];
@@ -1674,12 +1703,13 @@ function makeCatEngine(SPR) {
     let sky = SKY(hour);
     if (F0 === "halloween") sky = sky.night ? { top: "#160C2A", bot: "#4A2560", night: 1 } : { top: "#6A3D8F", bot: "#FFB070", dawn: 1 }; // ฟ้าม่วงส้มฮาโลวีน
     const night = !!sky.night;
-    const T = Math.max(5, Math.round(h * 0.1)), Hw = Math.max(12, Math.round(h * 0.29));
+    const tiny = h < 80; // วิดเจ็ตเล็ก: ฐาน/ผนังเตี้ยลง ให้ห้องใหญ่ขึ้น
+    const T = tiny ? 3 : Math.max(5, Math.round(h * 0.1)), Hw = tiny ? Math.max(12, Math.round(h * 0.23)) : Math.max(12, Math.round(h * 0.29));
     const SS = Math.min(Math.floor((h - Hw - T - 3) * 2), w - 6);
     const A = Math.round(SS * 0.55), Bd = SS - A, k = SS / 110;
     const mnX = -Bd - 2, mxX = A + 2;
     const ox = Math.round((w - (mxX - mnX)) / 2) - mnX, oy = Math.round((h - (SS / 2 + Hw + T)) / 2) + Hw + 1;
-    const sc = clamp(SS / 140, 0.4, 0.88); // แมวตัวใหญ่ขึ้น (หัวโตแบบ chibi)
+    const sc = clamp(SS / 122, 0.45, 1.05); // แมวตัวใหญ่ขึ้น (หัวโตแบบ chibi)
     const X = (x, y) => ox + x - y, Y = (x, y, z) => oy + (x + y) / 2 - z;
     // ทางเดินแมว (สี่เหลี่ยมบนพรม)
     const path = { x0: Math.round(A * 0.36), x1: Math.round(A * 0.86), y0: Math.round(Bd * 0.36), y1: Math.round(Bd * 0.84) };
@@ -1694,7 +1724,9 @@ function makeCatEngine(SPR) {
     let base = staticCache.get(key);
     if (!base) {
       const fb = new Array(w * h).fill(null);
-      const put = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (c && x >= 0 && y >= 0 && x < w && y < h) fb[y * w + x] = c; };
+      const lit = new Uint8Array(w * h); let glowing = 0; // พิกเซลที่เรืองแสงเอง (ไม่มืดตอนกลางคืน)
+      const put = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (c && x >= 0 && y >= 0 && x < w && y < h) { fb[y * w + x] = c; lit[y * w + x] = glowing; } };
+      const glowOn = (fn) => { glowing = 1; fn(); glowing = 0; };
       const face = (o, a, b, na, nb, fn) => {
         for (let u = 0; u <= na + 1e-6; u += 0.5) for (let v = 0; v <= nb + 1e-6; v += 0.5) {
           const x = o[0] + a[0] * u + b[0] * v, y = o[1] + a[1] * u + b[1] * v, z = o[2] + a[2] * u + b[2] * v;
@@ -1733,10 +1765,23 @@ function makeCatEngine(SPR) {
       // ฐานดิน + พื้นไม้
       face([0, Bd, -T], [1, 0, 0], [0, 0, 1], A, T, soilFn(A, T, 2.5, ROOM.slab));
       face([A, 0, -T], [0, 1, 0], [0, 0, 1], Bd, T, (u, v) => shade(soilFn(Bd, T, 2.5, ROOM.slab)(u, v), -0.14));
-      face([0, 0, 0], [1, 0, 0], [0, 1, 0], A, Bd, (u, v) => (Math.floor(v) % 5 === 0 ? ROOM.plank : (Math.floor(u + Math.floor(v / 5) * 7) % 13 === 0 ? ROOM.plank : ROOM.floor)));
+      const ao = (c, d, reach) => (d >= reach ? c : shade(c, -0.07 * Math.ceil((1 - d / reach) * 4)));
+      face([0, 0, 0], [1, 0, 0], [0, 1, 0], A, Bd, (u, v) => {
+        const row = Math.floor(v / 5), seam = Math.floor(u + row * 7) % 17, tone = hash(Math.floor((u + row * 7) / 17), row, 3);
+        const c = Math.floor(v) % 5 === 0 || seam === 0 ? ROOM.plank : tone > 0.66 ? "#DDA66C" : tone < 0.33 ? "#C98F59" : ROOM.floor;
+        return ao(c, Math.min(u, v), 7);
+      });
       // ผนังซ้าย (x=0) + ผนังขวา (y=0)
-      face([0, 0, 0], [0, 1, 0], [0, 0, 1], Bd, Hw, (u, v) => (v < 2 ? ROOM.base : Math.floor(u / 3) % 2 ? ROOM.wallL : mix(ROOM.wallL, "#E8CFA5", 0.5)));
-      face([0, 0, 0], [1, 0, 0], [0, 0, 1], A, Hw, (u, v) => (v < 2 ? shade(ROOM.base, -0.1) : ROOM.wallR));
+      const wain = Math.round(Hw * 0.3);
+      const wallFn = (main, alt, panel) => (u, v) => {
+        if (v < 2) return ao(ROOM.base, u, 6);
+        if (v < wain) return ao(Math.floor(u) % 6 === 0 ? shade(panel, -0.12) : panel, u, 6);
+        if (v < wain + 1.2) return ROOM.cap;
+        const dot = Math.floor(u) % 6 === Math.floor(v / 4) % 2 * 3 && Math.floor(v) % 4 === 0;
+        return ao(dot ? alt : main, Math.min(u, (Hw - v) * 1.8), 6);
+      };
+      face([0, 0, 0], [0, 1, 0], [0, 0, 1], Bd, Hw, wallFn("#F6E7CB", "#E2C596", "#B9D3BE"));
+      face([0, 0, 0], [1, 0, 0], [0, 0, 1], A, Hw, wallFn("#ECD5B0", "#D6B586", "#9FBCAA"));
       face([-2, 0, Hw], [1, 0, 0], [0, 1, 0], 2, Bd, ROOM.cap);
       face([0, -2, Hw], [1, 0, 0], [0, 1, 0], A, 2, ROOM.cap);
       face([-2, -2, Hw], [1, 0, 0], [0, 1, 0], 2, 2, ROOM.cap);
@@ -1745,16 +1790,24 @@ function makeCatEngine(SPR) {
       line([0, 0, 0], [0, 0, Hw], mix(ROOM.wallL, "#7A4A2A", 0.35));
       // หน้าต่างผนังขวา: ท้องฟ้าตามเวลา
       const wx0 = Math.round(A * 0.44), ww = Math.max(10, Math.round(A * 0.32)), wz0 = Math.round(Hw * 0.36), wh = Math.max(7, Math.round(Hw * 0.5));
-      face([wx0, 0, wz0], [1, 0, 0], [0, 0, 1], ww, wh, (u, v) => {
+      glowOn(() => face([wx0, 0, wz0], [1, 0, 0], [0, 0, 1], ww, wh, (u, v) => {
         if (u < 1 || v < 1 || u > ww - 1 || v > wh - 1 || Math.abs(u - ww / 2) < 0.5 || Math.abs(v - wh / 2) < 0.5) return "#7A4A2A";
         const kk = 1 - v / wh;
         let c = mix(sky.top, sky.bot, clamp(kk * 1.1, 0, 1));
         if (night && hash(Math.floor(u), Math.floor(v), 9) > 0.93) c = "#FFFFFF";
         const sx2 = ww * 0.72, sz2 = wh * 0.72;
         if (Math.hypot(u - sx2, (v - sz2) * 1.2) < (night ? 1.8 : 2.2)) c = night ? "#FFE9A8" : "#FFD84A";
+        const hill = wh * 0.22 + Math.sin(u * 0.55) * 1.2 + Math.sin(u * 0.23 + 1) * 1.2; // เนินเขาไกลๆ นอกหน้าต่าง
+        if (v < hill) c = night ? "#1C3348" : sky.dawn ? "#6B5A7A" : "#7FBF78";
         return c;
-      });
+      }));
       box(wx0 - 1, 0, wz0 - 1.5, ww + 2, 2.5, 1.2, "#C98E5A", "#B07A4C", "#8E5A34", null);
+      for (const side of [0, 1]) face([side ? wx0 + ww - 1 : wx0 - 2.5, 0.6, wz0 - 0.5], [1, 0, 0], [0, 0, 1], 3.5, wh + 1.5, (u, v) => {
+        const pinch = v > wh * 0.3 && v < wh * 0.45, fold = Math.floor(u + (side ? 0 : 1)) % 2;
+        if (pinch) return (side ? u > 1.2 : u < 2.3) ? "#FFE38A" : null;
+        return fold ? "#E8737F" : "#D2525F";
+      });
+      line([wx0 - 3, 0.8, wz0 + wh + 1.5], [wx0 + ww + 3, 0.8, wz0 + wh + 1.5], "#6B3E22");
       // โปสเตอร์กราฟบนผนังซ้าย
       const py0 = desk.y + 2, pw = Math.max(7, Math.round(desk.dy * 0.6)), pz0 = Math.round(Hw * 0.55), ph2 = Math.max(5, Math.round(Hw * 0.3));
       face([0, py0, pz0], [0, 1, 0], [0, 0, 1], pw, ph2, (u, v) => {
@@ -1774,14 +1827,52 @@ function makeCatEngine(SPR) {
       // ต้นไม้กระถาง มุมขวา
       const plx = A - Math.max(6, Math.round(8 * k)), pls = Math.max(4, Math.round(5 * k));
       if (F !== "christmas") box(plx, 1, 0, pls, pls, pls * 0.9, "#5E3820", "#D9824A", "#B5683A", "#3B2418");
-      if (F !== "christmas") box(plx - 1, 0, pls * 0.9, pls + 2, pls + 2, pls * 1.2, (u, v) => (hash(Math.floor(u), Math.floor(v), 2) > 0.7 ? "#9BD066" : "#6FAE48"), "#5E9E3E", "#467E2E", "#2A4A1E");
-      if (F !== "christmas") box(plx + 0.5, 1.5, pls * 2.1, pls - 1, pls - 1, pls * 0.7, "#9BD066", "#6FAE48", "#518E36", "#2A4A1E");
-      // พรม
-      face([path.x0 - 3, path.y0 - 3, 0], [1, 0, 0], [0, 1, 0], path.x1 - path.x0 + 6, path.y1 - path.y0 + 6, (u, v) => {
-        const W2 = path.x1 - path.x0 + 6, H2 = path.y1 - path.y0 + 6;
-        if (u < 1.5 || v < 1.5 || u > W2 - 1.5 || v > H2 - 1.5) return "#C0603A";
-        return (Math.floor(u / 3) + Math.floor(v / 3)) % 2 ? "#F0B27A" : "#E89A6A";
-      });
+      // ใบไม้เป็นพุ่มกลมไล่แสง
+      const blob = (x, y, z, r, tones) => {
+        const cx2 = X(x, y), cy2 = Y(x, y, z);
+        for (let dy = -Math.ceil(r); dy <= r; dy++) for (let dx = -Math.ceil(r); dx <= r; dx++) {
+          const q = Math.hypot(dx, dy) / r;
+          if (q > 1) continue;
+          const l = (-dx * 0.6 - dy) / r + (hash(cx2 + dx, cy2 + dy, 5) - 0.5) * 0.7;
+          put(cx2 + dx, cy2 + dy, q > 0.82 && l < 0.2 ? tones[0] : l > 0.55 ? tones[3] : l > 0 ? tones[2] : tones[1]);
+        }
+      };
+      const LEAF = ["#2A5A2A", "#3F8A3C", "#62B04C", "#A6DC6E"];
+      if (F !== "christmas") for (const [dx, dy, dz, r] of [[0, 0, 1.45, 0.7], [1, 0, 1.55, 0.55], [0, 1.1, 1.6, 0.55], [0.5, 0.5, 2.15, 0.65], [0.3, 0.3, 2.75, 0.42]]) blob(plx + dx * pls, 1 + dy * pls, pls * dz, pls * r, LEAF);
+      // พรมมุมมน ลายอุ้งเท้า
+      {
+        const W2 = path.x1 - path.x0 + 6, H2 = path.y1 - path.y0 + 6, R = Math.min(W2, H2) * 0.22;
+        const paw = (du, dv) => Math.hypot(du - 1.6, dv - 1.6) < W2 * 0.085 || [[-0.13, -0.02], [-0.085, -0.11], [0.02, -0.13]].some(([px2, py2]) => Math.hypot(du - px2 * W2, dv - py2 * W2) < W2 * 0.04);
+        face([path.x0 - 3, path.y0 - 3, 0], [1, 0, 0], [0, 1, 0], W2, H2, (u, v) => {
+          const ex2 = Math.max(R - u, u - (W2 - R), 0), ey2 = Math.max(R - v, v - (H2 - R), 0), out = Math.hypot(ex2, ey2);
+          if (out > R) return null;
+          const edge = Math.min(u, v, W2 - u, H2 - v, R - out);
+          if (edge < 1.2) return "#A8452E";
+          if (edge < 3) return "#FCE3BC";
+          if (edge < 4) return "#C0603A";
+          if (paw(u - W2 / 2, v - H2 / 2)) return "#FCE3BC";
+          return (Math.floor(u) + Math.floor(v)) % 4 < 2 ? "#EE9B72" : "#E99069";
+        });
+      }
+      // เงาใต้เฟอร์นิเจอร์ + แดดส่องผ่านหน้าต่าง
+      const tintFloor = (x0, y0, dx, dy, col, amt, skew = 0) => {
+        const seen = new Set();
+        for (let v = 0; v <= dy; v += 0.5) for (let u = 0; u <= dx; u += 0.5) {
+          const x = x0 + u + v * skew, y = y0 + v;
+          if (x < 0 || y < 0 || x > A || y > Bd) continue;
+          const px2 = Math.round(X(x, y)), py2 = Math.round(Y(x, y, 0)), i = py2 * w + px2;
+          if (px2 < 0 || py2 < 0 || px2 >= w || py2 >= h || seen.has(i) || !fb[i]) continue;
+          seen.add(i); fb[i] = mix(fb[i], col, amt);
+        }
+      };
+      if (!night) {
+        const warm = sky.dawn ? "#FFB060" : "#FFF3C0", len = Bd * 0.3, gap = ww / 2;
+        for (const u0 of [0, gap + 0.8]) for (const v0 of [0, len / 2 + 0.8]) tintFloor(wx0 + u0 - 3 + v0 * -0.35, 5 + v0, gap - 0.8, len / 2 - 0.8, warm, 0.34, -0.35);
+      }
+      tintFloor(bed.x, bed.y + 1, bed.dx + 2.5, bed.dy + 1.5, "#3A1E18", 0.26);
+      tintFloor(shx, 0, shw + 2.5, shd + 2.5, "#3A1E18", 0.26);
+      tintFloor(desk.x, desk.y + 1, desk.dx, desk.dy, "#3A1E18", 0.18);
+      tintFloor(plx, 1, pls + 2.5, pls + 2.5, "#3A1E18", 0.26);
       // เตียง (ผนังซ้ายด้านหน้า)
       box(bed.x, bed.y, 0, bed.dx, bed.dy, bed.h, "#8E5534", "#7A4A2A", "#5E3820", "#3B2418");
       box(bed.x, bed.y, bed.h, bed.dx, bed.dy, 2, (u, v) => (v > bed.dy * 0.38 ? ((Math.floor(u / 2) + Math.floor(v / 2)) % 2 ? "#7FB2E5" : "#9CC6F0") : "#FFF8E8"),
@@ -1795,16 +1886,16 @@ function makeCatEngine(SPR) {
       const lpx = dk.x + 1, lpy = dk.y + Math.round(dk.dy * 0.22), lpw = Math.max(6, Math.round(dk.dy * 0.6)), lph = Math.max(4, Math.round(5.5 * k));
       box(lpx + 0.5, lpy, dk.h, Math.max(3, dk.dx * 0.55), lpw, 0.6, "#9AA0B4", "#7A8096", "#5A6076", null);
       const up = S.chartUp !== false, cc = up ? "#5BE38A" : "#FF6B7A";
-      face([lpx, lpy, dk.h + 0.6], [0, 1, 0], [0, 0, 1], lpw, lph, (u, v) => {
+      glowOn(() => face([lpx, lpy, dk.h + 0.6], [0, 1, 0], [0, 0, 1], lpw, lph, (u, v) => {
         if (u < 0.6 || v < 0.6 || u > lpw - 0.6 || v > lph - 0.6) return "#2B2B36";
         const gv = up ? 1 + (u / lpw) * (lph - 2.5) + Math.sin(u * 2.1) * 0.6 : lph - 1.5 - (u / lpw) * (lph - 2.5) + Math.sin(u * 2.1) * 0.6;
         return Math.abs(v - gv) < 0.55 ? cc : "#141A2A";
-      });
+      }));
       if (S.activity === "watchUS") box(dk.x + dk.dx - 3, dk.y + dk.dy - 3.5, dk.h, 2, 2, 2.2, "#F4E9D2", "#E6D6B8", "#C9B48E", "#3B2418");
       // โคมไฟตั้งพื้น
       const lmx = 2, lmy = Math.round((dk.y + dk.dy + bed.y) / 2);
       box(lmx, lmy, 0, 1, 1, Hw * 0.55, "#5E3820", "#4A2C18", "#3B2418", null);
-      box(lmx - 1.5, lmy - 1.5, Hw * 0.55, 4, 4, 3, "#FFE38A", "#F2C14E", "#D9A23A", "#7A4A2A");
+      glowOn(() => box(lmx - 1.5, lmy - 1.5, Hw * 0.55, 4, 4, 3, "#FFF0B0", "#FFD870", "#F2B848", "#7A4A2A"));
       // ชามข้าว
       const bs = Math.max(3.5, 4.5 * k);
       box(bowl.x, bowl.y, 0, bs, bs, 1.8, (u, v) => (u > 0.8 && v > 0.8 && u < bs - 0.8 && v < bs - 0.8 ? "#C8782E" : "#E2464F"), "#E2464F", "#B5323B", "#5A1E26");
@@ -1813,7 +1904,7 @@ function makeCatEngine(SPR) {
       if (decor.includes("plant2")) { // มอนสเตอร่าข้างชั้นหนังสือ
         const px2 = shx + shw + 2, ps = Math.max(4, Math.round(4.5 * k));
         box(px2, 1, 0, ps, ps, ps * 0.8, "#5E3820", "#E8E0D0", "#C9BFAE", "#3B2418");
-        for (let i = 0; i < 4; i++) box(px2 - 1 + (i % 2) * (ps * 0.5), 0.5 + Math.floor(i / 2) * (ps * 0.4), ps * 0.8 + i * ps * 0.35, ps * 0.7, ps * 0.6, ps * 0.45, (u, v) => (hash(Math.floor(u), Math.floor(v), 9 + i) > 0.75 ? "#7FC85A" : "#3E9A4A"), "#2F7E3A", "#246A30", "#1E4A22");
+        for (const [dx, dz, r] of [[0.1, 1.2, 0.6], [0.9, 1.45, 0.55], [0.4, 1.9, 0.65], [0.7, 2.45, 0.4]]) blob(px2 + dx * ps, 1 + ps * 0.4, ps * dz, ps * r, ["#173A1C", "#24682F", "#3E9A4A", "#7FC85A"]);
       }
       if (decor.includes("trophy")) { // ถ้วยทองบนชั้นหนังสือ
         const tx = shx + shw * 0.35, tz = shh, tsz = Math.max(2.5, 3 * k);
@@ -1831,7 +1922,7 @@ function makeCatEngine(SPR) {
         });
       }
       if (decor.includes("goldcat")) { // รูปปั้นแมวทองบนแท่น ปลายเตียง
-        const gx = bed.x + bed.dx + 2.5, gy = Bd - Math.max(5, Math.round(6 * k)), ph = Math.max(2, 2.5 * k);
+        const gx = Math.round(A * 0.62), gy = 4, ph = Math.max(2, 2.5 * k);
         box(gx - 2, gy - 2, 0, 5, 5, ph, "#E8E0D0", "#C9BFAE", "#A89E8E", "#5E554A");
         const gs = catSprite("sit", 0.25, "gold", 0, Math.max(0.3, sc * 0.55), { eyes: "happy" });
         const ox2 = X(gx + 0.5, gy + 0.5), oy2 = Y(gx + 0.5, gy + 0.5, ph);
@@ -1899,21 +1990,45 @@ function makeCatEngine(SPR) {
         box(kx2 + z5 / 2 - 0.5, ky2 + z5 / 2 - 0.5, 2.8 * fk, 1, 1, 2.5 * fk, "#FFF6E0", "#F2E6C8", "#D9CBA8", null);
       }
 
+      // ไฟราวประดับขอบผนัง
+      if (!F && h >= 80) {
+        const BULB = ["#FFE38A", "#FF9DB0", "#9FE0FF", "#B8F09A"];
+        const string = (len, at) => {
+          const n = Math.max(2, Math.round(len / 18));
+          for (let u = 0; u <= len; u += 0.5) { const [x, y] = at(u); put(X(x, y), Y(x, y, Hw - 1.5 - Math.abs(Math.sin((u / len) * n * Math.PI)) * 3), "#6B5040"); }
+          for (let i = 0, u = 3; u < len - 1; u += 5, i++) { const [x, y] = at(u), z = Hw - 2.5 - Math.abs(Math.sin((u / len) * n * Math.PI)) * 3; glowOn(() => { put(X(x, y), Y(x, y, z), BULB[i % 4]); put(X(x, y), Y(x, y, z) + 1, BULB[i % 4]); }); }
+        };
+        string(A, (u) => [u, 0.2]); string(Bd, (u) => [0.2, u]);
+      }
       // กลางคืน: ห้องมืดลง + แสงไฟอุ่น
       if (night || sky.dawn) {
-        const amt = night ? 0.4 : 0.14, tint = night ? "#1B1840" : "#3A2A50";
-        for (let i = 0; i < fb.length; i++) if (fb[i]) fb[i] = mix(fb[i], tint, amt);
-        const glow = (gx, gy, rad, col, a) => {
-          for (let y = Math.floor(gy - rad); y <= gy + rad; y++) for (let x = Math.floor(gx - rad * 1.6); x <= gx + rad * 1.6; x++) {
-            if (x < 0 || y < 0 || x >= w || y >= h) continue;
-            const dd = Math.hypot((x - gx) / 1.6, y - gy) / rad;
-            if (dd > 1 || !fb[y * w + x]) continue;
-            fb[y * w + x] = mix(fb[y * w + x], col, a * (dd < 0.5 ? 1 : dd < 0.8 ? 0.6 : 0.3));
+        // แสงแบบคูณสี (คอนทราสต์ไม่จม): แสงรอบห้อง + วงแสงจากโคมไฟ จอ และหน้าต่าง
+        const amb = night ? [0.42, 0.42, 0.7] : [0.96, 0.86, 0.86];
+        const lamps = [[X(lmx, lmy), Y(lmx, lmy, Hw * 0.4), 20 * k + 9, night ? [0.85, 0.55, 0.18] : [0.2, 0.12, 0]]];
+        if (night) lamps.push([X(lpx + 3, lpy + lpw / 2), Y(lpx + 3, lpy + lpw / 2, dk.h + 1), 8 * k + 4, up ? [0.05, 0.3, 0.22] : [0.34, 0.08, 0.1]],
+          [X(wx0 + ww / 2, 8), Y(wx0 + ww / 2, 8, 0), 14 * k + 6, [0.04, 0.12, 0.3]]);
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+          const i = y * w + x;
+          if (!fb[i] || lit[i]) continue;
+          let [r, g, b] = amb;
+          for (const [gx, gy, rad, c] of lamps) {
+            const q = Math.hypot((x - gx) / 1.45, y - gy) / rad;
+            if (q >= 1) continue;
+            const f = Math.ceil((1 - q) * 6) / 6;
+            r += c[0] * f; g += c[1] * f; b += c[2] * f;
           }
-        };
-        if (night) {
-          glow(X(lmx, lmy), Y(lmx, lmy, Hw * 0.55 + 2), 14 * k + 4, "#FFD27A", 0.35);
-          glow(X(lpx, lpy + lpw / 2), Y(lpx, lpy + lpw / 2, dk.h + lph / 2), 7 * k + 2, "#9FD0FF", 0.16);
+          const [cr, cg, cb] = hex2rgb(fb[i]);
+          fb[i] = rgb2hex(cr * r, cg * g, cb * b);
+        }
+      }
+      // เงานุ่มใต้ห้อง
+      {
+        const cx2 = X(A / 2, Bd / 2), cy2 = Y(A, Bd, -T) + 1, rx = SS * 0.42;
+        for (let y = cy2 - 3; y <= cy2 + 4; y++) for (let x = Math.floor(cx2 - rx); x <= cx2 + rx; x++) {
+          const xi = Math.round(x), yi = Math.round(y);
+          if (xi < 0 || yi < 0 || xi >= w || yi >= h || fb[yi * w + xi]) continue;
+          const q = Math.hypot((x - cx2) / rx, (y - cy2) / 4);
+          if (q < 1) fb[yi * w + xi] = mix(mix(sky.top, sky.bot, Math.floor((yi / h) * 6) / 6), "#1E1A40", q < 0.6 ? 0.22 : 0.11);
         }
       }
       base = { fb };
@@ -1946,7 +2061,8 @@ function makeCatEngine(SPR) {
         }
       }
       const kk = y / h;
-      let c = mix(sky.top, sky.bot, Math.floor(kk * 6) / 6);
+      const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5][(y & 3) * 4 + (x & 3)] / 16; // ไล่สีฟ้าเนียนแบบ dither
+      let c = mix(sky.top, sky.bot, Math.min(10, Math.floor(kk * 10 + bayer)) / 10);
       if (night && hash(x, y, 1) > 0.993) c = hash(x, y, 2) > 0.5 ? "#FFFFFF" : "#B9CCFF";
       return c;
     }
@@ -1966,7 +2082,7 @@ function makeCatEngine(SPR) {
     const extras = [], pre = [];
     if (A2 === "watchTH" || A2 === "watchUS" || A2 === "ready") {
       pose = "work"; dir = 2; o = { eyes: S.mood === "sad" ? "half" : "open", type: A2 !== "ready" };
-      cx = desk.x + desk.dx + Math.round(9 * sc + 3); cy = desk.y + desk.dy * 0.68;
+      cx = desk.x + desk.dx + Math.round(12 * sc + 5); cy = desk.y + desk.dy * 0.95;
     } else if (A2 === "eat") {
       pose = "eat"; o = {}; dir = 0; cx = bowl.x - Math.round(11 * sc); cy = bowl.y + 1.5;
     } else if (A2 === "sleep") {
@@ -2000,7 +2116,7 @@ function makeCatEngine(SPR) {
       if ((x * x) / (shr * shr * 1.9) + (y * y) / (shr * shr * 0.24) <= 1) put(sx0 + x, sy0 + y, "#2A1630", night ? 0.18 : 0.22);
     }
     for (const f of pre) f();
-    const spr = catSprite(pose, ft, S.catColor, dir, sc, o);
+    const spr = catSprite(pose, ft, S.catColor, dir, pose === "work" ? sc * 0.82 : sc, o);
     const tintC = night ? "#1B1840" : null;
     // squash & stretch (แตะแมว/เลเวลอัป): ยืดหดรอบเท้า แล้วเด้งกลับ (ผู้เรียกส่งค่าที่ค่อยๆ หมดไป)
     const sq = clamp(S.squash || 0, -0.6, 0.6), kx = 1 + sq * 0.35, ky = 1 - sq * 0.35;
