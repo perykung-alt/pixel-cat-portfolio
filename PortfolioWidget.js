@@ -78,7 +78,7 @@ function catGrid(mood, breed) {
 // @shared-end
 
 // ---------- เวอร์ชัน & อัปเดตอัตโนมัติ ----------
-const VERSION = "6.10.0";
+const VERSION = "6.10.1";
 const REPO = "perykung-alt/pixel-cat-portfolio";
 const UPDATE_BASE = `https://raw.githubusercontent.com/${REPO}/main/`;
 const REPO_URL = `https://github.com/${REPO}`;
@@ -1212,14 +1212,19 @@ function makeCatEngine(SPR) {
     ];
   }
   const POSES = {
-    walk(t) {
-      const a = t * TAU, bob = Math.round(Math.sin(a * 2) * 0.4);
-      const f = (ph, x) => [x + Math.sin(a + ph) * 2.3, 21.6 - Math.max(0, Math.cos(a + ph)) * 1.3];
+    walk(t) { // ก้าว 4 จังหวะ: เท้าแตะพื้นนาน แล้วยกเหวี่ยงไปข้างหน้าทีละข้าง
+      const a = t * TAU, bob = Math.sin(a * 2) * 0.35;
+      const foot = (off, x) => {
+        const p = (((t + off) % 1) + 1) % 1;
+        if (p < 0.65) return [x + 2.4 - 4.8 * (p / 0.65), 21.6];
+        const q = (p - 0.65) / 0.35;
+        return [x - 2.4 + 4.8 * q * q * (3 - 2 * q), 21.6 - Math.sin(q * Math.PI) * 2];
+      };
       return {
-        body: { x: 16, y: 15 + bob, rx: 8.6, ry: 4.2, rot: 0 },
-        head: { x: 25.2, y: 10.3 + bob, r: 4.3 },
-        legs: legs([10.6, 16.5 + bob], [21, 16.5 + bob], [f(0, 10.6), f(Math.PI, 11.8), f(Math.PI, 21), f(0, 22.2)]),
-        tail: [[8, 13.5 + bob], [5, 11.5], [3.8 + Math.sin(a) * 0.7, 8.5], [4.6 + Math.sin(a) * 1.2, 5.8]],
+        body: { x: 16, y: 15 + bob, rx: 8.6, ry: 4.2, rot: Math.sin(a * 2 + 1) * 0.025 },
+        head: { x: 25.2 + Math.sin(a * 2) * 0.2, y: 10.3 + Math.sin(a * 2 - 0.9) * 0.45, r: 4.3 },
+        legs: legs([10.6, 16.5 + bob], [21, 16.5 + bob], [foot(0, 10.6), foot(0.5, 11.8), foot(0.75, 21), foot(0.25, 22.2)]),
+        tail: [[8, 13.5 + bob], [5, 11.5], [3.8 + Math.sin(a) * 0.8, 8.5], [4.6 + Math.sin(a - 0.8) * 1.7, 5.8]],
       };
     },
     run(t) {
@@ -1255,17 +1260,21 @@ function makeCatEngine(SPR) {
       };
     },
     sit(t, o = {}) {
-      const sway = Math.sin(t * TAU) * 1;
-      const head = o.lookUp ? { x: 19, y: 5.6, r: 4.3 } : { x: 18.6, y: 6.6, r: 4.3 };
+      const a = t * TAU, sway = Math.sin(a), lag = Math.sin(a - 1.1), breathe = Math.sin(a * 2) * 0.14;
+      const head = o.lookUp ? { x: 19 + sway * 0.4, y: 5.6, r: 4.3 } : { x: 18.6 + sway * 0.25, y: 6.6 - breathe, r: 4.3 };
       const p = {
-        body: { x: 14.6, y: 15.2, rx: 7, ry: 4.6, rot: -1.15 },
+        body: { x: 14.6, y: 15.2, rx: 7 + breathe, ry: 4.6 + breathe * 0.5, rot: -1.15 },
         extra: [{ x: 12, y: 18.4, rx: 5, ry: 3.8, rot: 0 }],
         head, eyes: o.eyes,
         legs: [{ a: [18.2, 13.5], b: [19.6, 21.7], far: true }, { a: [17, 13.5], b: [18, 21.7] }],
-        tail: [[9, 21], [4.5, 21.6], [1.8 + sway * 0.3, 20.6], [1.4 + sway, 18.4]],
+        tail: [[9, 21], [4.5, 21.6], [1.8 + lag * 0.4, 20.4], [1.6 + sway * 1.5, 18 - Math.abs(sway) * 0.6]],
       };
-      if (o.groom) { p.legs[1] = { a: [17, 13.8], b: [21.6, 10.4] }; p.eyes = "closed"; }
-      if (o.paw) { const k = Math.sin(t * TAU); p.legs[1] = { a: [17, 13.8], b: [21 + k * 2.5, 13.5 - Math.max(0, k) * 3] }; }
+      if (o.groom) { // เลียอุ้งเท้า: หัวก้มหาเท้า เท้าถูหน้าเป็นจังหวะ
+        const k = Math.sin(a * 3);
+        p.head = { x: 19.2, y: 7.6 + k * 0.7, r: 4.3 };
+        p.legs[1] = { a: [17, 13.8], b: [21.6 + k * 0.4, 10.8 - k * 1.1] }; p.eyes = "closed";
+      }
+      if (o.paw) { const k = Math.sin(a); p.legs[1] = { a: [17, 13.8], b: [21 + k * 2.5, 13.5 - Math.max(0, k) * 3] }; }
       return p;
     },
     loaf(t, o = {}) {
@@ -1274,7 +1283,7 @@ function makeCatEngine(SPR) {
         body: { x: 15.5, y: 18.3 - breathe, rx: 9.2, ry: 4 + breathe, rot: 0 },
         head: { x: 24.3, y: 14.4, r: 4.3 }, eyes: o.eyes,
         legs: [{ a: [22, 21], b: [27.2, 21.7] }],
-        tail: [[7, 20.8], [12, 21.8], [18, 21.8]],
+        tail: [[7, 20.8], [12, 21.8], [18, 21.8 - Math.max(0, Math.sin(t * TAU)) * 1.8]],
       };
     },
     sleep(t) {
@@ -1296,7 +1305,7 @@ function makeCatEngine(SPR) {
       };
     },
     eat(t) {
-      const nib = Math.round(Math.sin(t * TAU * 2) * 0.5);
+      const nib = Math.sin(t * TAU * 2) * 0.9;
       return {
         body: { x: 15, y: 15.4, rx: 8.6, ry: 4.2, rot: 0.12 },
         head: { x: 24.6, y: 16 + nib, r: 4.1 }, eyes: "closed",
@@ -1587,6 +1596,7 @@ function makeCatEngine(SPR) {
       // หูสองข้างกางตามทิศหน้า (หมุนตาม yaw) จะได้เห็นครบทั้งคู่
       const base = faceP(-r * 0.05, hd.y - r * 0.62, sd * r * 0.55);
       const tip = ear === "fold" ? [1.5, -0.9, sd * 0.3] : ear === "low" ? [0, -eH * 0.7, sd * 1.4] : [ear === "back" ? -1.7 : 0.25, -eH, sd * 0.7];
+      if (o.twitch && sd === 1) { tip[0] -= 1.1; tip[1] *= 0.75; } // กระดิกหู
       const apex = [base[0] + tip[0] * cyw - tip[2] * syw, base[1] + tip[1], base[2] + tip[0] * syw + tip[2] * cyw];
       cone(base, apex, r * (ear === "fold" ? 0.5 : 0.44), (qx, rel) => (pts || ear === "fold" ? pal.D : qx > 0.15 && rel < 0.62 ? pal.P : calico ? pal.D : pal.O));
     }
@@ -1601,7 +1611,8 @@ function makeCatEngine(SPR) {
       cur.c = color; cur.feat = 1;
       if (h2) { const c2 = zb.get((py + 1) * 4096 + px); if (c2) { c2.c = color; c2.feat = 1; } }
     };
-    const eyes = Pz.eyes || o.eyes || "open";
+    let eyes = Pz.eyes || o.eyes || "open";
+    if (o.blink && eyes !== "happy") eyes = "closed";
     // ตาโตเป็นประกายแบบสไปรต์ chibi: ขอบตาบน + ม่านตา 2 โทน + จุดประกาย
     const iris = IRIS[breed] || pal.E, iris2 = shade(iris, -0.45);
     const scr = (p) => { const [wx, wy, wz] = toW(p[0], p[1], p[2]); return { px: Math.round(wx - wy), py: Math.round((wx + wy) / 2 - wz), d: wx + wy + wz, w: [wx, wy, wz] }; };
@@ -1697,6 +1708,7 @@ function makeCatEngine(SPR) {
   const ROOM = { wallL: "#F3E2C4", wallR: "#E7CDA8", cap: "#B97A4C", capSide: "#8E5534", base: "#B98257", floor: "#D39A62", plank: "#B9804B", slab: "#9A5F35",
     soil: "#6E4A30", soil2: "#5A3B27", stone: "#8C7462", };
   const staticCache = new Map();
+  const motions = new Map(); // ตำแหน่งแมวล่าสุดของแต่ละจอ (ใช้เฉพาะตอนมีนาฬิกา = แอนิเมชัน)
 
   function renderScene(P0, S) {
     const { w, h } = S, hour = S.hour, F0 = S.fest || null;
@@ -2109,6 +2121,32 @@ function makeCatEngine(SPR) {
     if (S.sleepy && (A2 === "watchUS" || A2 === "watchTH")) o.eyes = "half";
     if (S.mood === "happy" && pose !== "sleep") o.blush = 1;
 
+    // เคลื่อนไหวต่อเนื่อง: เดิน/กระโดดไปจุดใหม่แทนการวาร์ป + กะพริบตา กระดิกหู
+    let catT = ft, moving = false;
+    if (S.clock != null) {
+      const ck = S.clock, mk = S.id || w + "x" + h;
+      let m = motions.get(mk);
+      if (!m || ck < m.at || ck - m.at > 2) { m = { x: cx, y: cy, z: cz, at: ck }; motions.set(mk, m); }
+      const step = Math.min(0.2, ck - m.at), dx = cx - m.x, dy = cy - m.y, dist = Math.hypot(dx, dy);
+      const speed = (A2 === "zoomies" || A2 === "butterfly" ? 90 : 26) * Math.max(0.6, k);
+      m.at = ck;
+      if (dist > speed * step + 1.5) {
+        moving = true;
+        m.x += (dx / dist) * speed * step; m.y += (dy / dist) * speed * step;
+        const hop = dist < 14 && Math.abs(cz - m.z) > 1; // ใกล้ถึงเตียง: กระโดดขึ้น/ลง
+        m.z += (cz - m.z) * (hop ? Math.min(1, step * 9) : 0);
+        const run = speed > 60;
+        pose = hop ? "pounce" : run ? "run" : "walk";
+        catT = hop ? 0.72 : (ck % (run ? 0.45 : 0.8)) / (run ? 0.45 : 0.8);
+        dir = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 0 : 2) : dy > 0 ? 1 : 3;
+        o = { eyes: moodEyes, blush: o.blush };
+        cx = m.x; cy = m.y; cz = m.z + (hop ? Math.sin(Math.min(1, dist / 14) * Math.PI) * 5 * k : 0);
+      } else { m.x = cx; m.y = cy; m.z = cz; }
+      if (pose !== "sleep") {
+        if (ck % 3.7 < 0.16 || (ck % 11.3 > 5 && ck % 11.3 < 5.14)) o.blink = 1;
+        if (ck % 6.1 > 2 && ck % 6.1 < 2.18) o.twitch = 1;
+      }
+    }
     // เงาใต้ตัว
     const sx0 = X(cx, cy), sy0 = Y(cx, cy, cz);
     const shr = 7 * sc + 2;
@@ -2116,7 +2154,7 @@ function makeCatEngine(SPR) {
       if ((x * x) / (shr * shr * 1.9) + (y * y) / (shr * shr * 0.24) <= 1) put(sx0 + x, sy0 + y, "#2A1630", night ? 0.18 : 0.22);
     }
     for (const f of pre) f();
-    const spr = catSprite(pose, ft, S.catColor, dir, pose === "work" ? sc * 0.82 : sc, o);
+    const spr = catSprite(pose, catT, S.catColor, dir, pose === "work" ? sc * 0.82 : sc, o);
     const tintC = night ? "#1B1840" : null;
     // squash & stretch (แตะแมว/เลเวลอัป): ยืดหดรอบเท้า แล้วเด้งกลับ (ผู้เรียกส่งค่าที่ค่อยๆ หมดไป)
     const sq = clamp(S.squash || 0, -0.6, 0.6), kx = 1 + sq * 0.35, ky = 1 - sq * 0.35;
@@ -2128,7 +2166,7 @@ function makeCatEngine(SPR) {
     }
     for (const f of extras) f();
     const hx = sx0 + Math.round(spr.head[0] * kx), hy = sy0 + Math.round(spr.head[1] * ky);
-    if (A2 === "sleep") { const zt = Math.floor(t * 3); for (let i = 0; i <= zt; i++) pr("z", hx + 3 + i * 3, hy - 4 - i * 4); }
+    if (A2 === "sleep" && !moving) { const zt = Math.floor(t * 3); for (let i = 0; i <= zt; i++) pr("z", hx + 3 + i * 3, hy - 4 - i * 4); }
     // ===== หมวก/เครื่องประดับตามเทศกาล (วาดบนหัวแมว) =====
     const HATS = {
       christmas: ["....W", "...RR", "..RRR.", ".RRRR.", "RRRRRR", "WWWWWW"],
@@ -2570,7 +2608,7 @@ function startScene(cv,cw,ch,A,onLine){
     ENGINE.renderScene(P,{fest:A.fest||null,decor:A.decor||[],clock:now/1000,w:cw,h:ch,activity:a,mood:tap?'happy':A.mood,sleepy:A.sleepy,t,ft,seed:A.seed,hour:A.hour,catColor:A.cat,chartUp:a==='watchUS'?A.usUp:A.thUp,catX:Math.round((cw-34)*.35)});
     const ln=tap?'เมี้ยว! เล่นด้วยกัน~':(A.lines[a]||'');if(ln!==lastLine&&onLine){lastLine=ln;onLine(ln)}
   }
-  frame();setInterval(frame,90);
+  frame();setInterval(frame,66);
 }`;
 }
 function roomHTML(S, hist, settings) {

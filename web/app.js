@@ -313,7 +313,7 @@ function startRoom() {
     if (room.sq) { const st = (now - room.sq.t0) / 1000; squash = room.sq.amp * Math.exp(-6 * st) * Math.cos(st * 22); if (st > 1) room.sq = null; }
     ctx.clearRect(0, 0, cv.width, cv.height);
     ENGINE.renderScene(P, {
-      clock: now / 1000, w: cw, h: ch, activity: a, mood: room.tap ? "happy" : act.mood, sleepy: act.sleepy, t, ft, seed: act.seed % 97,
+      clock: reduceMotion() ? null : now / 1000, w: cw, h: ch, activity: a, mood: room.tap ? "happy" : act.mood, sleepy: act.sleepy, t, ft, seed: act.seed % 97,
       hour: markets().bkk.min / 60, catColor: data.settings.catColor,
       chartUp: a === "watchUS" ? (S ? S.cats.us.day + S.cats.fund.day >= 0 : true) : (S ? S.cats.thai.day >= 0 : true),
       decor: (data.game && data.game.decor) || [], squash, fest: festivalAt(Date.now(), data.settings.fest),
@@ -324,7 +324,7 @@ function startRoom() {
     if (ln !== lastLine) { lastLine = ln; typeSay(ln); }
   }
   frame();
-  setInterval(frame, reduceMotion() ? 1500 : 90);
+  setInterval(frame, reduceMotion() ? 1500 : 66);
 }
 // กล่องบทสนทนาแบบเกม: ตัวอักษรค่อยๆ ขึ้น
 let sayTimer = null;
