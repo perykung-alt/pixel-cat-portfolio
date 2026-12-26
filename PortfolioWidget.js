@@ -78,7 +78,7 @@ function catGrid(mood, breed) {
 // @shared-end
 
 // ---------- เวอร์ชัน & อัปเดตอัตโนมัติ ----------
-const VERSION = "6.11.0";
+const VERSION = "6.11.1";
 const REPO = "perykung-alt/pixel-cat-portfolio";
 const UPDATE_BASE = `https://raw.githubusercontent.com/${REPO}/main/`;
 const REPO_URL = `https://github.com/${REPO}`;
@@ -2415,13 +2415,13 @@ function isTallWidget(family) {
   if (/list|xl/.test(param)) return true;
   return /^extraLarge/i.test(String(family)) && !Device.isPad(); // iPad ใหญ่พิเศษเป็นแนวนอน ไม่มีที่ด้านล่าง
 }
-function holdingsList(w, S, max = 12) {
-  const p = panel(w, { pad: [6, 8, 6, 8] });
-  const W = [104, 76, 62, 62];
+function holdingsList(w, S, max = 12, rowH = 20, fs = 11) {
+  const p = panel(w, { pad: [4, 8, 4, 8] });
+  const W = [92, 68, 64, 64]; // รวม 288 + ขอบ 16 = กว้างเท่าคอลัมน์หลัก (304)
   const line = (cells, dot) => {
     const r = p.addStack(); r.layoutHorizontally(); r.centerAlignContent();
     cells.forEach(([str, color, weight, size], i) => {
-      const c = r.addStack(); c.layoutHorizontally(); c.centerAlignContent(); c.size = new Size(W[i], 15);
+      const c = r.addStack(); c.layoutHorizontally(); c.centerAlignContent(); c.size = new Size(W[i], rowH);
       if (i === 0) { if (dot) { pixDot(c, dot, 6); c.addSpacer(4); } } else c.addSpacer();
       txt(c, str, size, { color, w: weight, lines: 1, scale: 0.6 });
       if (i === 0) c.addSpacer();
@@ -2431,15 +2431,15 @@ function holdingsList(w, S, max = 12) {
   const shown = S.rows.length > max ? S.rows.slice(0, max - 1) : S.rows;
   for (const x of shown) {
     line([
-      [x.type === "gold" ? "ทอง" : x.symbol, undefined, "bold", 10],
-      ["฿" + compact(x.value), undefined, "semi", 10],
-      x.missingPrice ? ["—", T.sub, "semi", 10] : [pctStr(x.dayPct), plColor(x.day), "semi", 10],
-      x.noCost || x.missingPrice ? ["—", T.sub, "bold", 10] : [pctStr(x.plPct), plColor(x.pl), "bold", 10],
+      [x.type === "gold" ? "ทอง" : x.symbol, undefined, "bold", fs],
+      ["฿" + compact(x.value), undefined, "semi", fs],
+      x.missingPrice ? ["—", T.sub, "semi", fs] : [pctStr(x.dayPct), plColor(x.day), "semi", fs],
+      x.noCost || x.missingPrice ? ["—", T.sub, "bold", fs] : [pctStr(x.plPct), plColor(x.pl), "bold", fs],
     ], CATS[x.cat].color);
   }
   if (shown.length < S.rows.length) {
     const rest = S.rows.slice(shown.length);
-    line([[`อื่นๆ ${rest.length} รายการ`, T.sub, "semi", 9.5], ["฿" + compact(rest.reduce((a, x) => a + x.value, 0)), T.sub, "semi", 10], ["", T.sub, "semi", 10], ["", T.sub, "semi", 10]]);
+    line([[`อื่นๆ ${rest.length} รายการ`, T.sub, "semi", fs - 0.5], ["฿" + compact(rest.reduce((a, x) => a + x.value, 0)), T.sub, "semi", fs], ["", T.sub, "semi", fs], ["", T.sub, "semi", fs]]);
   }
 }
 
@@ -2523,24 +2523,24 @@ function buildWidget(S, hist, family, settings) {
   if (family === "medium") {
     w.setPadding(10, 10, 9, 11);
     const row = w.addStack(); row.layoutHorizontally();
-    const left = row.addStack(); left.layoutVertically(); left.size = new Size(152, 0);
+    const left = row.addStack(); left.layoutVertically(); left.size = new Size(142, 0);
     const sc = panel(left, { pad: [0, 0, 0, 0], radius: 3 });
-    const si = sc.addImage(sceneImage(S, act, settings, 148, 104)); si.imageSize = new Size(148, 104);
+    const si = sc.addImage(sceneImage(S, act, settings, 140, 100)); si.imageSize = new Size(140, 100);
     left.addSpacer(4);
     txt(left, "🐾 " + line, 9, { w: "semi", lines: 2, scale: 0.6 });
     row.addSpacer(9);
     const right = row.addStack(); right.layoutVertically();
-    lcd(right, S, 172, 2.3);
+    lcd(right, S, 156, 2.1);
     right.addSpacer(5);
     marketRow(right, act, 8.5, true);
     right.addSpacer(5);
-    const bar = right.addImage(catBar(S, 14, 344, 18)); bar.imageSize = new Size(172, 9);
+    const bar = right.addImage(catBar(S, 14, 344, 18)); bar.imageSize = new Size(156, 8);
     right.addSpacer(3);
     const shown = CAT_ORDER.filter((c) => S.cats[c].value > 0);
     for (let i = 0; i < shown.length; i += 2) {
       const lr = right.addStack(); lr.layoutHorizontally(); lr.centerAlignContent();
       shown.slice(i, i + 2).forEach((c) => {
-        const cell = lr.addStack(); cell.layoutHorizontally(); cell.centerAlignContent(); cell.size = new Size(86, 11);
+        const cell = lr.addStack(); cell.layoutHorizontally(); cell.centerAlignContent(); cell.size = new Size(78, 11);
         pixDot(cell, CATS[c].color, 6); cell.addSpacer(3);
         txt(cell, `${CATS[c].short} ${S.cats[c].share.toFixed(0)}%`, 8.5, { w: "semi" });
         cell.addSpacer();
@@ -2552,23 +2552,28 @@ function buildWidget(S, hist, family, settings) {
   }
 
   // ----- LARGE / EXTRA LARGE ----- (v6.8: ห้องแมวใหญ่ทางซ้าย + ตัวเลขทางขวา ไม่มีที่ว่างเปล่า)
-  w.setPadding(11, 12, 9, 12);
-  const top = w.addStack(); top.layoutHorizontally();
+  const CW = 304, tall = isTallWidget(family);
+  w.setPadding(11, 8, 9, 8);
+  const mainRow = w.addStack(); mainRow.layoutHorizontally(); mainRow.addSpacer();
+  const root = mainRow.addStack(); root.layoutVertically(); root.size = new Size(CW, 0);
+  mainRow.addSpacer();
+  const top = root.addStack(); top.layoutHorizontally();
   const sc = panel(top, { pad: [0, 0, 0, 0], radius: 3 });
-  const si = sc.addImage(sceneImage(S, act, settings, 170, 122)); si.imageSize = new Size(170, 122);
-  top.addSpacer(9);
+  const si = sc.addImage(sceneImage(S, act, settings, 160, 116)); si.imageSize = new Size(160, 116);
+  top.addSpacer(8);
   const rc = top.addStack(); rc.layoutVertically();
   const fst = festivalAt(Date.now(), settings.fest);
   txt(rc, "♥ " + settings.catName + (settings._lv ? ` · Lv.${settings._lv}` : "") + (fst ? " " + FESTIVALS[fst].emoji : ""), 11, { w: "heavy", lines: 1, scale: 0.7 });
   rc.addSpacer(1);
   txt(rc, line, 9, { w: "semi", color: T.sub, lines: 2, scale: 0.6 });
   rc.addSpacer(4);
-  lcd(rc, S, 150, 2.2);
+  lcd(rc, S, 120, 1.9);
   rc.addSpacer(4);
   marketRow(rc, act, 8.5, true);
-  w.addSpacer(7);
-  const mid = w.addStack(); mid.layoutHorizontally(); mid.centerAlignContent();
-  const dn = mid.addImage(pixelDonut(S)); dn.imageSize = new Size(62, 62);
+  top.addSpacer();
+  root.addSpacer(7);
+  const mid = root.addStack(); mid.layoutHorizontally(); mid.centerAlignContent();
+  const dn = mid.addImage(pixelDonut(S)); dn.imageSize = new Size(58, 58);
   mid.addSpacer(8);
 
   const tb = panel(mid, { pad: [4, 8, 4, 8] });
@@ -2577,39 +2582,47 @@ function buildWidget(S, hist, family, settings) {
     const r = tb.addStack(); r.layoutHorizontally(); r.centerAlignContent();
     shownL.slice(i, i + 2).forEach((c, j) => {
       const x = S.cats[c];
-      const cell = r.addStack(); cell.layoutHorizontally(); cell.centerAlignContent(); cell.size = new Size(120, 14);
+      const cell = r.addStack(); cell.layoutHorizontally(); cell.centerAlignContent(); cell.size = new Size(108, 14);
       pixDot(cell, CATS[c].color, 7); cell.addSpacer(4);
       txt(cell, `${CATS[c].short} ${x.share.toFixed(0)}%`, 10, { w: "bold" });
       cell.addSpacer();
       txt(cell, pctStr(x.plPct), 10, { color: plColor(x.pl), w: "heavy" });
-      if (j === 0) r.addSpacer(8);
+      if (j === 0) r.addSpacer(6);
     });
     tb.addSpacer(1);
   }
-  w.addSpacer(5);
+  root.addSpacer(5);
 
   if (settings.goal > 0) {
-    const g = w.addStack(); g.layoutHorizontally(); g.centerAlignContent();
+    const g = root.addStack(); g.layoutHorizontally(); g.centerAlignContent();
     const prog = Math.max(0, Math.min(1, S.total / settings.goal));
     txt(g, "EXP", 9, { w: "heavy", color: T.sub, mono: true });
     g.addSpacer(5);
-    const eb = g.addImage(blockBar([{ count: Math.round(prog * 20), color: "#FFD84A" }], 20, 380, 20)); eb.imageSize = new Size(190, 9);
+    const eb = g.addImage(blockBar([{ count: Math.round(prog * 20), color: "#FFD84A" }], 20, 380, 20)); eb.imageSize = new Size(170, 9);
     g.addSpacer(5);
     txt(g, `${(prog * 100).toFixed(0)}% ของ ${compact(settings.goal)}`, 8.5, { color: T.sub, w: "semi" });
-    w.addSpacer(4);
+    g.addSpacer();
+    root.addSpacer(4);
   }
-  const hh = w.addStack(); hh.layoutHorizontally();
+  const hh = root.addStack(); hh.layoutHorizontally();
   const n30 = Math.min(30, hist.length);
   txt(hh, n30 >= 2 ? `มูลค่าพอร์ต ${n30} วัน` : "กราฟประวัติ (เริ่มแสดงวันที่ 2)", 8.5, { color: T.sub, w: "semi" });
   hh.addSpacer();
   if (S.best) txt(hh, `▲${S.best.type === "gold" ? "ทอง" : S.best.symbol} ${pctStr(S.best.dayPct)}`, 8.5, { color: T.up, w: "bold" });
   if (S.best && S.worst) hh.addSpacer(6);
   if (S.worst) txt(hh, `▼${S.worst.type === "gold" ? "ทอง" : S.worst.symbol} ${pctStr(S.worst.dayPct)}`, 8.5, { color: T.down, w: "bold" });
-  w.addSpacer(2);
-  const hb = w.addImage(historyBars(hist, 668, 48, T.hex.up, T.hex.down)); hb.imageSize = new Size(334, 24); hb.resizable = true;
-  if (isTallWidget(family)) { w.addSpacer(8); holdingsList(w, S); }
+  root.addSpacer(2);
+  const hbH = tall ? 44 : 22;
+  const hb = root.addImage(historyBars(hist, 608, hbH * 2, T.hex.up, T.hex.down)); hb.imageSize = new Size(CW, hbH);
+  // รายการที่ถืออยู่: ใหญ่พิเศษได้แถวโปร่ง 12 แถว · ใหญ่ปกติได้แถวกระชับ 3–4 แถว
+  root.addSpacer(tall ? 8 : 5);
+  if (tall) holdingsList(root, S);
+  else holdingsList(root, S, Device.screenSize().height < 844 ? 3 : 4, 12.5, 9.5);
   w.addSpacer();
-  refreshLine(w, S, 8.5, true);
+  const foot = w.addStack(); foot.layoutHorizontally(); foot.addSpacer();
+  const fin = foot.addStack(); fin.size = new Size(CW, 0);
+  refreshLine(fin, S, 8.5, true);
+  foot.addSpacer();
   return w;
 }
 
