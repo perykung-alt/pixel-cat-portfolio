@@ -78,7 +78,7 @@ function catGrid(mood, breed) {
 // @shared-end
 
 // ---------- เวอร์ชัน & อัปเดตอัตโนมัติ ----------
-const VERSION = "6.10.1";
+const VERSION = "6.11.0";
 const REPO = "perykung-alt/pixel-cat-portfolio";
 const UPDATE_BASE = `https://raw.githubusercontent.com/${REPO}/main/`;
 const REPO_URL = `https://github.com/${REPO}`;
@@ -2395,7 +2395,12 @@ function lcd(parent, S, maxW, digitPt, showPL = true) {
 }
 function refreshLine(parent, S, size = 8.5, withDate = false) {
   const r = parent.addStack(); r.layoutHorizontally(); r.centerAlignContent();
-  txt(r, `⟳ ${withDate ? "รีเฟรชล่าสุด " + thDate(S.at) + " " : ""}${hm(S.at)} · `, size, { color: T.sub, w: "medium" });
+  if (withDate) {
+    txt(r, `⟳ รีเฟรชล่าสุด ${thDate(S.at)} ${hm(S.at)}${S.stale ? " ⚠︎" : ""}`, size, { color: S.stale ? T.down : T.sub, w: "medium" });
+    r.addSpacer();
+    return r;
+  }
+  txt(r, `⟳ ${hm(S.at)} · `, size, { color: T.sub, w: "medium" });
   const d = r.addDate(S.at);
   d.applyRelativeStyle();
   d.font = F(size, "medium"); d.textColor = T.sub; d.lineLimit = 1;
@@ -2403,6 +2408,40 @@ function refreshLine(parent, S, size = 8.5, withDate = false) {
   return r;
 }
 const plColor = (n) => (n >= 0 ? T.up : T.down);
+
+// วิดเจ็ตใหญ่พิเศษ (iOS 27 ขนาด 4×6): รายการสินทรัพย์ที่ถืออยู่ เรียงตามมูลค่า
+function isTallWidget(family) {
+  const param = typeof args !== "undefined" && args.widgetParameter ? String(args.widgetParameter).toLowerCase() : "";
+  if (/list|xl/.test(param)) return true;
+  return /^extraLarge/i.test(String(family)) && !Device.isPad(); // iPad ใหญ่พิเศษเป็นแนวนอน ไม่มีที่ด้านล่าง
+}
+function holdingsList(w, S, max = 12) {
+  const p = panel(w, { pad: [6, 8, 6, 8] });
+  const W = [104, 76, 62, 62];
+  const line = (cells, dot) => {
+    const r = p.addStack(); r.layoutHorizontally(); r.centerAlignContent();
+    cells.forEach(([str, color, weight, size], i) => {
+      const c = r.addStack(); c.layoutHorizontally(); c.centerAlignContent(); c.size = new Size(W[i], 15);
+      if (i === 0) { if (dot) { pixDot(c, dot, 6); c.addSpacer(4); } } else c.addSpacer();
+      txt(c, str, size, { color, w: weight, lines: 1, scale: 0.6 });
+      if (i === 0) c.addSpacer();
+    });
+  };
+  line([["ที่ถืออยู่", T.sub, "heavy", 8.5], ["มูลค่า", T.sub, "semi", 8.5], ["วันนี้", T.sub, "semi", 8.5], ["กำไร", T.sub, "semi", 8.5]]);
+  const shown = S.rows.length > max ? S.rows.slice(0, max - 1) : S.rows;
+  for (const x of shown) {
+    line([
+      [x.type === "gold" ? "ทอง" : x.symbol, undefined, "bold", 10],
+      ["฿" + compact(x.value), undefined, "semi", 10],
+      x.missingPrice ? ["—", T.sub, "semi", 10] : [pctStr(x.dayPct), plColor(x.day), "semi", 10],
+      x.noCost || x.missingPrice ? ["—", T.sub, "bold", 10] : [pctStr(x.plPct), plColor(x.pl), "bold", 10],
+    ], CATS[x.cat].color);
+  }
+  if (shown.length < S.rows.length) {
+    const rest = S.rows.slice(shown.length);
+    line([[`อื่นๆ ${rest.length} รายการ`, T.sub, "semi", 9.5], ["฿" + compact(rest.reduce((a, x) => a + x.value, 0)), T.sub, "semi", 10], ["", T.sub, "semi", 10], ["", T.sub, "semi", 10]]);
+  }
+}
 
 function emptyWidget(w, settings) {
   w.setPadding(12, 12, 12, 12);
@@ -2568,6 +2607,7 @@ function buildWidget(S, hist, family, settings) {
   if (S.worst) txt(hh, `▼${S.worst.type === "gold" ? "ทอง" : S.worst.symbol} ${pctStr(S.worst.dayPct)}`, 8.5, { color: T.down, w: "bold" });
   w.addSpacer(2);
   const hb = w.addImage(historyBars(hist, 668, 48, T.hex.up, T.hex.down)); hb.imageSize = new Size(334, 24); hb.resizable = true;
+  if (isTallWidget(family)) { w.addSpacer(8); holdingsList(w, S); }
   w.addSpacer();
   refreshLine(w, S, 8.5, true);
   return w;
