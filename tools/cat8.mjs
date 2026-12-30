@@ -4,12 +4,7 @@ import fs from "fs"; import zlib from "zlib"; import path from "path";
 const src = fs.readFileSync(new URL("../PortfolioWidget.js", import.meta.url), "utf8");
 const SPR = JSON.parse(src.match(/^const SPR = (\{.*\});$/m)[1]);
 const a = src.indexOf("function makeCatEngine"), b = src.indexOf("// @shared-end", a);
-let code = src.slice(a, b);
-// เอนจินเดิมหันได้ 4 ทิศ: เปิดให้รับมุมครึ่งทาง (0.5 = 45°) เฉพาะในสคริปต์นี้
-const patch = (from, to) => { if (!code.includes(from)) throw new Error("engine changed: " + from); code = code.replace(from, to); };
-patch("const [fx, fy] = DIRS[((dir % 4) + 4) % 4], gx = -fy, gy = fx;",
-  "const [fx, fy] = Number.isInteger(dir) ? DIRS[((dir % 4) + 4) % 4] : [Math.cos(dir * Math.PI / 2), Math.sin(dir * Math.PI / 2)], gx = -fy, gy = fx;");
-patch("yaw = camF > 0 ? Math.sign(camS) * 0.74 : 0", "yaw = camF > 0.01 ? (Math.abs(camS) > 0.01 ? Math.sign(camS) * 0.74 : 0) : camF > -0.01 ? Math.sign(camS) * 0.55 : 0");
+const code = src.slice(a, b);
 const E = new Function("return " + code)()(SPR);
 export const DIR8 = [["S", 0.5], ["SE", 0], ["E", 3.5], ["NE", 3], ["N", 2.5], ["NW", 2], ["W", 1.5], ["SW", 1]];
 

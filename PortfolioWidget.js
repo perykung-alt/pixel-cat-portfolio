@@ -62,7 +62,7 @@ const CAT_COLORS = { siamese: "วิเชียรมาศ (สยาม)", s
 const DEFAULT_SETTINGS = { catName: "ส้มจี๊ด", catColor: "orange", theme: "auto", goal: 0, fundInfo: {}, autoUpdate: true, notify: true };
 
 // ---------- สไปรต์แมวพิกเซล ----------
-const SPR = {"base":["......................","..K..........K........",".KPK........KPK.......",".KPPK......KPPK.......","KOPPOKKKKKKOPPOK......","KOOOOODOODOOOOOK......","KOOOOOODDOOOOOOK......","KOOEEOOOOOOEEOOK......","KOOEWOOOOOOEWOOK......","KPOOOOLNNLOOOOPK......","KOOOOLKLLKLOOOOK......",".KOOOOLLLLOOOOK.......","..KKOOOOOOOOKK...KK...","..KOOOLLLLOOOK..KOOK..",".KOODLLLLLLDOOK..KOK..",".KOODLLLLLLDOOK.KOK...",".KOOOLLLLLLOOOKKOK....",".KLLKOOLLOOKLLKOOK....","ccKKKKKKKKKKKKKKKcc...","cCCCCCCCCCCCCCCCCCCc..",".cccccccccccccccccc..."],"eyes":{"normal":[["KOOEEOOOOOOEEOOK",7],["KOOEWOOOOOOWEOOK",8]],"happy":[["KOOKKOOOOOOKKOOK",7],["KOKOOKOOOOKOOKOK",8]],"sad":[["KOKOOOOOOOOOOKOK",6],["KOOKEOOOOOOEKOOK",7],["KOOEWOOOOOOWEOOK",8]],"sleep":[["KOOOOOOOOOOOOOOK",7],["KOKKKOOOOOOKKKOK",8]],"wow":[["KOOEEOODDOOEEOOK",6],["KOEEWOOOOOOEEWOK",7],["KOEEEOOOOOOEEEOK",8]]},"mouth":{"normal":["KOOOOLKLLKLOOOOK",10],"happy":["KOOOOLKLLKLOOOOK",10],"sad":["KOOOOLLKKLLOOOOK",10],"sleep":["KOOOOLLKKLLOOOOK",10],"wow":["KOOOOLLKKLLOOOOK",10]},"extra":{"sad":[[3,9,"B"],[3,10,"B"]],"wow":[[19,1,"Y"],[18,2,"Y"],[19,2,"W"],[20,2,"Y"],[17,3,"Y"],[18,3,"W"],[19,3,"W"],[20,3,"W"],[21,3,"Y"],[18,4,"Y"],[19,4,"W"],[20,4,"Y"],[19,5,"Y"]],"happy":[[17,3,"P"],[18,3,"P"],[20,3,"P"],[21,3,"P"],[17,4,"P"],[18,4,"P"],[19,4,"P"],[20,4,"P"],[21,4,"P"],[18,5,"P"],[19,5,"P"],[20,5,"P"],[19,6,"P"],[18,3,"W"]],"sleep":[[18,0,"Z"],[19,0,"Z"],[20,0,"Z"],[21,0,"Z"],[20,1,"Z"],[19,2,"Z"],[18,3,"Z"],[19,3,"Z"],[20,3,"Z"],[21,3,"Z"]]},"palettes":{"orange":{"K":"#3B2418","O":"#F59B42","D":"#C8681E","L":"#FFE3B8","P":"#FF8FA3","N":"#E85A7A","E":"#2A1A12","W":"#FFFFFF"},"gray":{"K":"#22252E","O":"#9AA3B2","D":"#6B7385","L":"#E9EDF3","P":"#FF9EB1","N":"#E2627F","E":"#14161C","W":"#FFFFFF"},"black":{"K":"#0E0E14","O":"#3A3A4A","D":"#2A2A36","L":"#5A5A70","P":"#FF8FA3","N":"#E85A7A","E":"#FFD84A","W":"#FFFFFF"},"white":{"K":"#4A3F3A","O":"#FFF8EE","D":"#F0DCC4","L":"#FFFFFF","P":"#FFA8B8","N":"#F07A93","E":"#3A6FD8","W":"#FFFFFF"},"calico":{"K":"#3A2418","O":"#FFF5E6","D":"#F28C38","L":"#FFFFFF","P":"#FF9EB1","N":"#E85A7A","E":"#2A1A12","W":"#FFFFFF"},"scottish":{"K":"#2E2620","O":"#9C8B74","D":"#55473A","L":"#FFFFFF","P":"#E9A0A8","N":"#C97B7B","E":"#1F2620","W":"#FFFFFF","G":"#93AE80"},"british":{"K":"#2A1A10","O":"#8A5A2E","D":"#5A3519","L":"#D9B88A","P":"#D9928A","N":"#B5655E","E":"#C7861A","W":"#FFF3D0"},"siamese":{"K":"#2B1D15","O":"#F1E2C6","D":"#4A3326","L":"#4A3326","M":"#FBF3E3","P":"#FF9EB1","N":"#1E140E","E":"#3D7FE0","W":"#FFFFFF","G":"#93AE80"}},"fixed":{"C":"#E2464F","c":"#9E2A3A","B":"#5BC0FF","Y":"#FFD84A","Z":"#8FB8FF","G":"#93AE80"},"breeds":{"scottish":{"rows":{"1":"................","2":"................","3":".KKK........KKK.","4":"KODOKKKKKKKKODOK","5":"KOOOODODDODOOOOK","6":"KOOOOOODDOOOOOOK","14":".KODDLLLLLLDDOK.","15":".KOOOLLLLLLOOOK."},"eyes":{"normal":[["KOOGGOODDOOGGOOK",6],["KOGEWOOOOOOWEGOK",7],["KOGEEOOOOOOEEGOK",8]],"wow":[["KOGGGOODDOOGGGOK",6],["KOGEWOOOOOOWEGOK",7],["KOGEEOOOOOOEEGOK",8]]}},"british":{"rows":{"1":"................","2":"................","3":".KK..........KK.","4":"KPPKKKKKKKKKKPPK","5":"KOOOOOODDOOOOOOK","6":"KOOOOOOOOOOOOOOK"},"eyes":{"normal":[["KOOKKOOOOOOKKOOK",7],["KOOEEOOOOOOEEOOK",8]]}},"siamese":{"rows":{"5":"KOOOOOOOOOOOOOOK","6":"KOOOOOOOOOOOOOOK"},"post":{"2":"_DD_________DD_","3":"_DDD_______DDD_","4":"__DD________DD__","9":"_O__DDD__DDD__O_","13":"______MMMM_______DD___","14":"_____MMMMMM_______D___","15":"_____MMMMMM______D____","16":"_____MMMMMM_____D_____","17":"_______________DD_____","7":"______DDDD______","8":"_____DDDDDD_____"}}}};
+const SPR = {"base":["......................","..K..........K........",".KPK........KPK.......",".KPPK......KPPK.......","KOPPOKKKKKKOPPOK......","KOOOOODOODOOOOOK......","KOOOOOODDOOOOOOK......","KOOEEOOOOOOEEOOK......","KOOEWOOOOOOEWOOK......","KPOOOOLNNLOOOOPK......","KOOOOLKLLKLOOOOK......",".KOOOOLLLLOOOOK.......","..KKOOOOOOOOKK...KK...","..KOOOLLLLOOOK..KOOK..",".KOODLLLLLLDOOK..KOK..",".KOODLLLLLLDOOK.KOK...",".KOOOLLLLLLOOOKKOK....",".KLLKOOLLOOKLLKOOK....","ccKKKKKKKKKKKKKKKcc...","cCCCCCCCCCCCCCCCCCCc..",".cccccccccccccccccc..."],"eyes":{"normal":[["KOOEEOOOOOOEEOOK",7],["KOOEWOOOOOOWEOOK",8]],"happy":[["KOOKKOOOOOOKKOOK",7],["KOKOOKOOOOKOOKOK",8]],"sad":[["KOKOOOOOOOOOOKOK",6],["KOOKEOOOOOOEKOOK",7],["KOOEWOOOOOOWEOOK",8]],"sleep":[["KOOOOOOOOOOOOOOK",7],["KOKKKOOOOOOKKKOK",8]],"wow":[["KOOEEOODDOOEEOOK",6],["KOEEWOOOOOOEEWOK",7],["KOEEEOOOOOOEEEOK",8]]},"mouth":{"normal":["KOOOOLKLLKLOOOOK",10],"happy":["KOOOOLKLLKLOOOOK",10],"sad":["KOOOOLLKKLLOOOOK",10],"sleep":["KOOOOLLKKLLOOOOK",10],"wow":["KOOOOLLKKLLOOOOK",10]},"extra":{"sad":[[3,9,"B"],[3,10,"B"]],"wow":[[19,1,"Y"],[18,2,"Y"],[19,2,"W"],[20,2,"Y"],[17,3,"Y"],[18,3,"W"],[19,3,"W"],[20,3,"W"],[21,3,"Y"],[18,4,"Y"],[19,4,"W"],[20,4,"Y"],[19,5,"Y"]],"happy":[[17,3,"P"],[18,3,"P"],[20,3,"P"],[21,3,"P"],[17,4,"P"],[18,4,"P"],[19,4,"P"],[20,4,"P"],[21,4,"P"],[18,5,"P"],[19,5,"P"],[20,5,"P"],[19,6,"P"],[18,3,"W"]],"sleep":[[18,0,"Z"],[19,0,"Z"],[20,0,"Z"],[21,0,"Z"],[20,1,"Z"],[19,2,"Z"],[18,3,"Z"],[19,3,"Z"],[20,3,"Z"],[21,3,"Z"]]},"palettes":{"orange":{"K":"#6A2826","O":"#EF9543","D":"#CB6C2D","L":"#FFDFB5","P":"#FF8FA3","N":"#E8789A","E":"#2A1A12","W":"#FFFFFF"},"gray":{"K":"#22252E","O":"#9AA3B2","D":"#6B7385","L":"#E9EDF3","P":"#FF9EB1","N":"#E2627F","E":"#14161C","W":"#FFFFFF"},"black":{"K":"#0E0E14","O":"#3A3A4A","D":"#2A2A36","L":"#5A5A70","P":"#FF8FA3","N":"#E85A7A","E":"#FFD84A","W":"#FFFFFF"},"white":{"K":"#4A3F3A","O":"#FFF8EE","D":"#F0DCC4","L":"#FFFFFF","P":"#FFA8B8","N":"#F07A93","E":"#3A6FD8","W":"#FFFFFF"},"calico":{"K":"#3A2418","O":"#FFF5E6","D":"#F28C38","L":"#FFFFFF","P":"#FF9EB1","N":"#E85A7A","E":"#2A1A12","W":"#FFFFFF"},"scottish":{"K":"#2E2620","O":"#9C8B74","D":"#55473A","L":"#FFFFFF","P":"#E9A0A8","N":"#C97B7B","E":"#1F2620","W":"#FFFFFF","G":"#93AE80"},"british":{"K":"#2A1A10","O":"#8A5A2E","D":"#5A3519","L":"#D9B88A","P":"#D9928A","N":"#B5655E","E":"#C7861A","W":"#FFF3D0"},"siamese":{"K":"#2B1D15","O":"#F1E2C6","D":"#4A3326","L":"#4A3326","M":"#FBF3E3","P":"#FF9EB1","N":"#1E140E","E":"#3D7FE0","W":"#FFFFFF","G":"#93AE80"}},"fixed":{"C":"#E2464F","c":"#9E2A3A","B":"#5BC0FF","Y":"#FFD84A","Z":"#8FB8FF","G":"#93AE80"},"breeds":{"scottish":{"rows":{"1":"................","2":"................","3":".KKK........KKK.","4":"KODOKKKKKKKKODOK","5":"KOOOODODDODOOOOK","6":"KOOOOOODDOOOOOOK","14":".KODDLLLLLLDDOK.","15":".KOOOLLLLLLOOOK."},"eyes":{"normal":[["KOOGGOODDOOGGOOK",6],["KOGEWOOOOOOWEGOK",7],["KOGEEOOOOOOEEGOK",8]],"wow":[["KOGGGOODDOOGGGOK",6],["KOGEWOOOOOOWEGOK",7],["KOGEEOOOOOOEEGOK",8]]}},"british":{"rows":{"1":"................","2":"................","3":".KK..........KK.","4":"KPPKKKKKKKKKKPPK","5":"KOOOOOODDOOOOOOK","6":"KOOOOOOOOOOOOOOK"},"eyes":{"normal":[["KOOKKOOOOOOKKOOK",7],["KOOEEOOOOOOEEOOK",8]]}},"siamese":{"rows":{"5":"KOOOOOOOOOOOOOOK","6":"KOOOOOOOOOOOOOOK"},"post":{"2":"_DD_________DD_","3":"_DDD_______DDD_","4":"__DD________DD__","9":"_O__DDD__DDD__O_","13":"______MMMM_______DD___","14":"_____MMMMMM_______D___","15":"_____MMMMMM______D____","16":"_____MMMMMM_____D_____","17":"_______________DD_____","7":"______DDDD______","8":"_____DDDDDD_____"}}}};
 // สไปรต์หน้าตรง: base → แถวเฉพาะพันธุ์ → ตา/ปาก/ของประกอบตามอารมณ์ → post (ลายเฉพาะพันธุ์ที่ต้องทับทีหลัง เช่น หน้ากากวิเชียรมาศ, "_" = คงเดิม)
 function catGrid(mood, breed) {
   const g = SPR.base.map((r) => r.split(""));
@@ -78,7 +78,7 @@ function catGrid(mood, breed) {
 // @shared-end
 
 // ---------- เวอร์ชัน & อัปเดตอัตโนมัติ ----------
-const VERSION = "6.11.1";
+const VERSION = "6.12.0";
 const REPO = "perykung-alt/pixel-cat-portfolio";
 const UPDATE_BASE = `https://raw.githubusercontent.com/${REPO}/main/`;
 const REPO_URL = `https://github.com/${REPO}`;
@@ -1321,6 +1321,22 @@ function makeCatEngine(SPR) {
     },
   };
 
+  // ขาสั้นแบบแมวตัวกลม: ลำตัว/หัว/หางเตี้ยลง เท้าแตะพื้นที่เดิม ก้าวสั้นลงตามขา
+  const DROP = { walk: 1.5, run: 1.4, eat: 1.5, work: 1, sit: 1 };
+  function shortLegs(p, name) {
+    const d = DROP[name];
+    if (!d) return;
+    const upright = name === "sit" || name === "work"; // ท่านั่ง: สะโพกติดพื้นอยู่แล้ว ลดเฉพาะช่วงบน
+    const down = (pt) => [pt[0], Math.min(21.8, pt[1] + d)];
+    p.body = Object.assign({}, p.body, { y: p.body.y + d });
+    p.head = Object.assign({}, p.head, { y: p.head.y + d });
+    if (!upright) {
+      p.tail = p.tail.map(down);
+      const mid = (p.legs.reduce((n, l) => n + l.a[0], 0)) / (p.legs.length || 1);
+      p.legs = p.legs.map((l) => { const home = l.a[0] > mid ? 21.6 : 10.9; return { a: down(l.a), b: [home + (l.b[0] - home) * 0.8, l.b[1]], far: l.far }; });
+    } else p.legs = p.legs.map((l) => ({ a: down(l.a), b: l.b, far: l.far }));
+  }
+
   // ---------- rasterise one cat frame ----------
   function catCells(poseName, t, opts = {}) {
     const P = (POSES[poseName] || POSES.sit)(t, opts.o || {});
@@ -1461,7 +1477,7 @@ function makeCatEngine(SPR) {
   const shade = (c, k) => (k >= 0 ? mix(c, "#FFF6E6", k) : mix(c, darkOf(c), Math.min(1, -k * 1.25)));
   function hash(a, b, c) { let h = (a * 374761393 + b * 668265263 + c * 1274126177) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
   const LIGHT = (() => { const v = [-0.6, 0.15, 1], n = Math.hypot(v[0], v[1], v[2]); return v.map((a) => a / n); })();
-  const IRIS = { orange: "#3FAE5E", gray: "#E8A93A", black: "#F2C230", white: "#4A8BEA", calico: "#D98A2B", scottish: "#C9893A", british: "#E39B2E", siamese: "#3D7FE0" };
+  const IRIS = { orange: "#2A9A6C", gray: "#E8A93A", black: "#F2C230", white: "#4A8BEA", calico: "#D98A2B", scottish: "#C9893A", british: "#E39B2E", siamese: "#3D7FE0" };
   const S_BLUSH = new Set(["sit", "work"]);
   // ฟอนต์พิกเซล 3x5 สำหรับตัวเลขลอย/LEVEL UP (มีขอบเข้ม อ่านง่ายบนทุกพื้น)
   const FONT3 = {
@@ -1489,15 +1505,18 @@ function makeCatEngine(SPR) {
     }
     return x - x0 - sz;
   }
+  const dir8 = (dx, dy) => (((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8) / 2);
   const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]]; // 0=ขวาล่าง 1=ซ้ายล่าง 2=ซ้ายบน(หันหลัง) 3=ขวาบน
 
   // ---------- แมวแบบ voxel: ใช้ท่าเดิม (มุมข้าง) มาปั้นเป็น 3 มิติ แล้วฉายแบบ isometric ----------
   function catSprite(poseName, t, breed, dir, sc, o = {}) {
     const Pz = (POSES[poseName] || POSES.sit)(t, o);
     const bo = breedOpts(breed), pal = catPalette(breed);
+    shortLegs(Pz, poseName);
     const B0 = Pz.body;
     const pts = !!bo.points, calico = breed === "calico", tabby = bo.tabby !== false && !pts && !calico;
-    const [fx, fy] = DIRS[((dir % 4) + 4) % 4], gx = -fy, gy = fx;
+    // dir 0..3.5 ทีละครึ่ง = 8 ทิศ (ครึ่ง = เฉียง 45°)
+    const [fx, fy] = Number.isInteger(dir) ? DIRS[((dir % 4) + 4) % 4] : [Math.cos(dir * Math.PI / 2), Math.sin(dir * Math.PI / 2)], gx = -fy, gy = fx;
     const zb = new Map();
     const step = Math.min(0.55, 0.4 / sc);
     const toW = (x2, y2, z2) => { const U = (x2 - 17) * sc, Z = z2 * sc; return [fx * U + gx * Z, fy * U + gy * Z, (22.5 - y2) * sc]; };
@@ -1509,11 +1528,11 @@ function makeCatEngine(SPR) {
       const nl = Math.hypot(n[0], n[1], n[2]) || 1;
       const L = ((fx * n[0] + gx * n[2]) * LIGHT[0] + (fy * n[0] + gy * n[2]) * LIGHT[1] - n[1] * LIGHT[2]) / nl;
       // แรเงา 5 ระดับแบบสไปรต์เกม MMO ยุคเก่า (ไฮไลต์นุ่ม เงาอมม่วง)
-      zb.set(k, { d, px, py, c: L > 0.72 ? shade(base, 0.32) : L > 0.42 ? shade(base, 0.14) : L > 0.04 ? base : L > -0.32 ? shade(base, -0.15) : shade(base, -0.32) });
+      zb.set(k, { d, px, py, c: L > 0.62 ? shade(base, 0.14) : L > 0.0 ? base : L > -0.4 ? shade(base, -0.1) : shade(base, -0.22) });
     }
     function coat(x2, y2, z2) {
       if (calico) { const n = hash(Math.floor(x2 / 3.4), Math.floor(y2 / 3.4), Math.floor((z2 + 9) / 3.4)); return n < 0.24 ? pal.D : n < 0.4 ? "#3A2E2A" : pal.O; }
-      if (tabby && y2 < B0.y + 0.6 && Math.floor(x2 * 0.55 + y2 * 0.2 + 40) % 3 === 0) return pal.D; // ลายเฉพาะแผ่นหลัง ห่างๆ ดูสะอาดแบบสไปรต์
+      if (tabby && y2 < B0.y + 1.4 && (((x2 * 0.34 + y2 * 0.1 + 40) % 1) + 1) % 1 < 0.34) return pal.D; // ลายพาดหลังลงมาข้างตัว
       return pal.O;
     }
     // ทรงรี (ตัว/สะโพก/หัว)
@@ -1558,11 +1577,11 @@ function makeCatEngine(SPR) {
     }
     const lr = 1.05;
     // ขา
-    for (const L of Pz.legs) cap(L.a, L.b, lr, L.far ? -1.9 : 1.9, (x2, y2, tt) => (pts ? pal.D : tt > 0.82 ? pal.L : coat(x2, y2, 0)));
+    for (const L of Pz.legs) cap(L.a, L.b, lr, L.far ? -1.9 : 1.9, (x2, y2, tt) => (pts ? pal.D : tt > 0.7 ? pal.L : tabby && tt > 0.32 && tt < 0.48 ? pal.D : coat(x2, y2, 0)));
     // หาง
     for (let i = 0; i < Pz.tail.length - 1; i++) {
-      const th = lerp(1.15, 0.85, i / Math.max(1, Pz.tail.length - 2)), last = i === Pz.tail.length - 2;
-      cap(Pz.tail[i], Pz.tail[i + 1], th, 0, (x2, y2) => (pts || last ? pal.D : coat(x2, y2, 0)));
+      const th = lerp(1.35, 1.1, i / Math.max(1, Pz.tail.length - 2)), last = i === Pz.tail.length - 2;
+      cap(Pz.tail[i], Pz.tail[i + 1], th, 0, (x2, y2, tt) => (pts ? pal.D : tabby ? ((i + tt) % 0.8 < 0.34 ? pal.D : pal.O) : last ? pal.D : coat(x2, y2, 0)));
     }
     // ตัว
     const B = Pz.body, upright = Math.abs(B.rot) >= 0.5;
@@ -1578,9 +1597,9 @@ function makeCatEngine(SPR) {
     // หัวโตแบบ chibi (หัวเกือบเท่าตัว) ยกขึ้นนิดไม่ให้จมตัว
     const lift = poseName === "sleep" || poseName === "loaf" ? 0.4 : 2.1;
     // หันหน้ามาทางกล้องนิดหนึ่ง (เหมือนตัวละครเกมที่มองผู้เล่น) เมื่อแมวหันมาทางเรา
-    const camF = fx + fy, camS = gx + gy, yaw = camF > 0 ? Math.sign(camS) * 0.74 : 0, cyw = Math.cos(yaw), syw = Math.sin(yaw);
+    const camF = fx + fy, camS = gx + gy, yaw = camF > 0.01 ? (Math.abs(camS) > 0.01 ? Math.sign(camS) * 0.74 : 0) : camF > -0.01 ? Math.sign(camS) * 0.55 : 0, cyw = Math.cos(yaw), syw = Math.sin(yaw);
     const faceP = (a, y, b) => [hd.x + a * cyw - b * syw, y, a * syw + b * cyw]; // จุดบนหน้า (a=หน้า, b=ข้าง) หมุนตาม yaw
-    const hd = Object.assign({}, Pz.head, { x: Pz.head.x + 0.6, y: Pz.head.y - lift }), r = Pz.head.r * 1.38;
+    const hd = Object.assign({}, Pz.head, { x: Pz.head.x + 0.6, y: Pz.head.y - lift }), r = Pz.head.r * 1.3;
     ell({ x: hd.x, y: hd.y, rx: r, ry: r * 0.92, rot: 0 }, r * 1.12, (x2, y2, z2) => {
       if (pts) { const fa = (x2 - hd.x) * cyw + z2 * syw; return fa > -r * 0.05 && Math.hypot(fa - r * 0.6, y2 - (hd.y + r * 0.2)) < r * 0.85 ? pal.D : pal.O; }
       const fa = (x2 - hd.x) * cyw + z2 * syw, fb = -(x2 - hd.x) * syw + z2 * cyw; // พิกัดในกรอบหน้า
@@ -1598,7 +1617,7 @@ function makeCatEngine(SPR) {
       const tip = ear === "fold" ? [1.5, -0.9, sd * 0.3] : ear === "low" ? [0, -eH * 0.7, sd * 1.4] : [ear === "back" ? -1.7 : 0.25, -eH, sd * 0.7];
       if (o.twitch && sd === 1) { tip[0] -= 1.1; tip[1] *= 0.75; } // กระดิกหู
       const apex = [base[0] + tip[0] * cyw - tip[2] * syw, base[1] + tip[1], base[2] + tip[0] * syw + tip[2] * cyw];
-      cone(base, apex, r * (ear === "fold" ? 0.5 : 0.44), (qx, rel) => (pts || ear === "fold" ? pal.D : qx > 0.15 && rel < 0.62 ? pal.P : calico ? pal.D : pal.O));
+      cone(base, apex, r * (ear === "fold" ? 0.5 : 0.44), (qx, rel) => (pts || ear === "fold" ? pal.D : qx > 0.15 && rel < 0.62 ? (tabby ? pal.L : pal.P) : calico ? pal.D : pal.O));
     }
     // หน้า (ตา จมูก แก้ม) — วาดเฉพาะด้านที่หันมาทางเรา
     const C = [hd.x, hd.y, 0];
@@ -1694,7 +1713,7 @@ function makeCatEngine(SPR) {
     for (const p of [...zb.values()]) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const k = (p.py + dy) * 4096 + p.px + dx;
       // เส้นขอบรอบตัวแบบสี (ไม่ดำสนิท): สีเข้มของขนข้างๆ — ด้านบนรับแสงจางกว่า
-      if (!zb.has(k)) { const oc = mix(shade(p.c, -0.6), pal.K, dy < 0 ? 0.45 : 0.75); zb.set(k, { d: -1e9, px: p.px + dx, py: p.py + dy, c: oc, ol: 1 }); out.push([p.px + dx, p.py + dy, oc]); }
+      if (!zb.has(k)) { const oc = mix(shade(p.c, -0.6), pal.K, dy < 0 ? 0.85 : 0.95); zb.set(k, { d: -1e9, px: p.px + dx, py: p.py + dy, c: oc, ol: 1 }); out.push([p.px + dx, p.py + dy, oc]); }
     }
     const [hx, hy, hz] = toW(hd.x, hd.y - r, 0);
     return { pix: out, x0: x0 - 1, y0: y0 - 1, x1: x1 + 1, y1: y1 + 1, head: [Math.round(hx - hy), Math.round((hx + hy) / 2 - hz)] };
@@ -1721,12 +1740,12 @@ function makeCatEngine(SPR) {
     const A = Math.round(SS * 0.55), Bd = SS - A, k = SS / 110;
     const mnX = -Bd - 2, mxX = A + 2;
     const ox = Math.round((w - (mxX - mnX)) / 2) - mnX, oy = Math.round((h - (SS / 2 + Hw + T)) / 2) + Hw + 1;
-    const sc = clamp(SS / 122, 0.45, 1.05); // แมวตัวใหญ่ขึ้น (หัวโตแบบ chibi)
+    const sc = clamp(SS / 156, 0.42, 0.86); // แมวตัวใหญ่ขึ้น (หัวโตแบบ chibi)
     const X = (x, y) => ox + x - y, Y = (x, y, z) => oy + (x + y) / 2 - z;
     // ทางเดินแมว (สี่เหลี่ยมบนพรม)
-    const path = { x0: Math.round(A * 0.36), x1: Math.round(A * 0.86), y0: Math.round(Bd * 0.36), y1: Math.round(Bd * 0.84) };
-    const desk = { x: 1, y: Math.round(Bd * 0.12), dx: Math.max(6, Math.round(9 * k)), dy: Math.max(10, Math.round(17 * k)), h: Math.max(5, Math.round(9 * k)) };
-    const bed = { x: 1, dx: Math.max(10, Math.round(15 * k)), dy: Math.max(12, Math.round(19 * k)), h: Math.max(3, Math.round(4 * k)) };
+    const path = { x0: Math.round(A * 0.43), x1: Math.round(A * 0.86), y0: Math.round(Bd * 0.36), y1: Math.round(Bd * 0.84) };
+    const desk = { x: 1, y: Math.round(Bd * 0.08), dx: Math.max(7, Math.round(11 * k)), dy: Math.max(11, Math.round(19 * k)), h: Math.max(6, Math.round(11.5 * k)) };
+    const bed = { x: 1, dx: Math.max(12, Math.round(21 * k)), dy: Math.max(14, Math.round(24 * k)), h: Math.max(3, Math.round(5 * k)) };
     bed.y = Bd - bed.dy - 1;
     const bowl = { x: A - Math.max(6, Math.round(8 * k)), y: Math.max(7, Math.round(Bd * 0.2)) }; // ฝั่งขวาของจอ ใต้ต้นไม้ นอกทางเดินแมว
 
@@ -1885,12 +1904,6 @@ function makeCatEngine(SPR) {
       tintFloor(shx, 0, shw + 2.5, shd + 2.5, "#3A1E18", 0.26);
       tintFloor(desk.x, desk.y + 1, desk.dx, desk.dy, "#3A1E18", 0.18);
       tintFloor(plx, 1, pls + 2.5, pls + 2.5, "#3A1E18", 0.26);
-      // เตียง (ผนังซ้ายด้านหน้า)
-      box(bed.x, bed.y, 0, bed.dx, bed.dy, bed.h, "#8E5534", "#7A4A2A", "#5E3820", "#3B2418");
-      box(bed.x, bed.y, bed.h, bed.dx, bed.dy, 2, (u, v) => (v > bed.dy * 0.38 ? ((Math.floor(u / 2) + Math.floor(v / 2)) % 2 ? "#7FB2E5" : "#9CC6F0") : "#FFF8E8"),
-        (u) => (Math.floor(u / 2) % 2 ? "#6A9BD0" : "#7FB2E5"), (u) => (u > bed.dy * 0.38 ? "#5A88BC" : "#E6DCC8"), "#3B2418");
-      box(bed.x + 1.5, bed.y + 1.5, bed.h + 2, bed.dx - 3, Math.max(3, bed.dy * 0.22), 1.5, "#FFFFFF", "#EDE4D6", "#D9CDB9", "#8A6E57");
-      box(-0.5, bed.y, 0, 1.5, bed.dy, bed.h + 7 * k, "#A8693E", "#8E5534", "#6B3E22", "#3B2418");
       // โต๊ะทำงาน + แล็ปท็อป (จอหันมาหาแมว/เรา)
       const dk = desk;
       box(dk.x, dk.y, dk.h - 1.2, dk.dx, dk.dy, 1.2, "#C98E5A", "#A8693E", "#8E5534", "#3B2418");
@@ -1908,8 +1921,14 @@ function makeCatEngine(SPR) {
       const lmx = 2, lmy = Math.round((dk.y + dk.dy + bed.y) / 2);
       box(lmx, lmy, 0, 1, 1, Hw * 0.55, "#5E3820", "#4A2C18", "#3B2418", null);
       glowOn(() => box(lmx - 1.5, lmy - 1.5, Hw * 0.55, 4, 4, 3, "#FFF0B0", "#FFD870", "#F2B848", "#7A4A2A"));
+      // เตียง (ผนังซ้ายด้านหน้า)
+      box(bed.x, bed.y, 0, bed.dx, bed.dy, bed.h, "#8E5534", "#7A4A2A", "#5E3820", "#3B2418");
+      box(bed.x, bed.y, bed.h, bed.dx, bed.dy, 2, (u, v) => (v > bed.dy * 0.38 ? ((Math.floor(u / 2) + Math.floor(v / 2)) % 2 ? "#7FB2E5" : "#9CC6F0") : "#FFF8E8"),
+        (u) => (Math.floor(u / 2) % 2 ? "#6A9BD0" : "#7FB2E5"), (u) => (u > bed.dy * 0.38 ? "#5A88BC" : "#E6DCC8"), "#3B2418");
+      box(bed.x + 1.5, bed.y + 1.5, bed.h + 2, bed.dx - 3, Math.max(3, bed.dy * 0.22), 1.5, "#FFFFFF", "#EDE4D6", "#D9CDB9", "#8A6E57");
+      box(-0.5, bed.y, 0, 1.5, bed.dy, bed.h + 7 * k, "#A8693E", "#8E5534", "#6B3E22", "#3B2418");
       // ชามข้าว
-      const bs = Math.max(3.5, 4.5 * k);
+      const bs = Math.max(4, 5.8 * k);
       box(bowl.x, bowl.y, 0, bs, bs, 1.8, (u, v) => (u > 0.8 && v > 0.8 && u < bs - 0.8 && v < bs - 0.8 ? "#C8782E" : "#E2464F"), "#E2464F", "#B5323B", "#5A1E26");
       if (k > 0.8) face([bowl.x + 1, bowl.y + 1, 2], [1, 0, 0], [0, 1, 0], bs - 2, bs - 2, (u, v) => ((Math.floor(u * 2) + Math.floor(v * 2)) % 3 ? "#E8A050" : "#B8642A"));
       // ===== ของแต่งห้องที่ปลดล็อกจากเควส/เลเวล =====
@@ -2083,13 +2102,9 @@ function makeCatEngine(SPR) {
     const pal = catPalette(S.catColor);
     const moodEyes = S.mood === "sad" ? "half" : S.mood === "happy" || S.mood === "wow" ? "happy" : "open";
     let pose = "sit", o = { eyes: moodEyes }, dir = 0, cx = (path.x0 + path.x1) / 2, cy = (path.y0 + path.y1) / 2, cz = 0;
-    const around = (u) => { // ตำแหน่งบนเส้นรอบพรม u∈[0,1)
-      const L1 = path.x1 - path.x0, L2 = path.y1 - path.y0, per = 2 * (L1 + L2);
-      let d = (((u % 1) + 1) % 1) * per;
-      if (d < L1) return [path.x0 + d, path.y0, 0]; d -= L1;
-      if (d < L2) return [path.x1, path.y0 + d, 1]; d -= L2;
-      if (d < L1) return [path.x1 - d, path.y1, 2]; d -= L1;
-      return [path.x0, path.y1 - d, 3];
+    const around = (u) => { // ตำแหน่งบนวงรีบนพรม u∈[0,1) + ทิศที่กำลังมุ่งหน้าไป
+      const q = u * Math.PI * 2 - Math.PI * 0.75, rx = (path.x1 - path.x0) / 2, ry = (path.y1 - path.y0) / 2;
+      return [path.x0 + rx + Math.cos(q) * rx * 1.08, path.y0 + ry + Math.sin(q) * ry * 1.08, dir8(-Math.sin(q) * rx, Math.cos(q) * ry)];
     };
     const extras = [], pre = [];
     if (A2 === "watchTH" || A2 === "watchUS" || A2 === "ready") {
@@ -2108,7 +2123,7 @@ function makeCatEngine(SPR) {
         extras.push(() => pr(Math.floor(ft * 6) % 2 ? "fly1" : "fly2", X(bx, by) - 2, Y(bx, by, bz) - 2));
         if (Math.abs(((u * 4) % 1) - 0.5) > 0.44) pose = "pounce";
       }
-      if (A2 === "yarn") { const [yx, yy] = around(u + 0.08); (d >= 2 ? pre : extras).push(() => pr("yarn", X(yx, yy) - 2, Y(yx, yy, 0) - 4)); }
+      if (A2 === "yarn") { const [yx, yy] = around(u + 0.08); (d >= 1.5 && d <= 3 ? pre : extras).push(() => pr("yarn", X(yx, yy) - 2, Y(yx, yy, 0) - 4)); }
       if (A2 === "zoomies") for (let i = 0; i < 4; i++) extras.push(() => pr("coin", (S.seed * 7 + i * 23 + t * 60) % (w - 4), (i * 7 + t * h * 2) % (h - 6)));
     } else if (A2 === "stretch") { pose = "stretch"; o = {}; dir = 1; }
     else if (A2 === "groom") { pose = "sit"; o = { groom: true }; dir = 0; }
@@ -2138,7 +2153,7 @@ function makeCatEngine(SPR) {
         const run = speed > 60;
         pose = hop ? "pounce" : run ? "run" : "walk";
         catT = hop ? 0.72 : (ck % (run ? 0.45 : 0.8)) / (run ? 0.45 : 0.8);
-        dir = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 0 : 2) : dy > 0 ? 1 : 3;
+        dir = dir8(dx, dy);
         o = { eyes: moodEyes, blush: o.blush };
         cx = m.x; cy = m.y; cz = m.z + (hop ? Math.sin(Math.min(1, dist / 14) * Math.PI) * 5 * k : 0);
       } else { m.x = cx; m.y = cy; m.z = cz; }
