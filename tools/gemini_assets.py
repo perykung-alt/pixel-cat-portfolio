@@ -9,6 +9,7 @@ from scipy import ndimage, signal
 ROOT = Path(__file__).resolve().parent.parent
 BREEDS = ["orange", "siamese", "scottish", "british"]
 QW, QH = 1152, 864
+STILLS = json.loads(re.search(r"const GEM_STILLS = (\[.*?\]);", (ROOT / "PortfolioWidget.js").read_text()).group(1))
 
 def rows_of(sheet):
     a = np.array(sheet).astype(int)
@@ -98,6 +99,11 @@ for breed in BREEDS:
             meta[breed][name].append([x, y, s.width, s.height, round(ox), round(oy)])
             x += s.width + 2
         y += max(s.height for s, _, _ in r) + 2
+    for name, r in anims.items():  # one file per pose the widget can show
+        for i, (s, _, _) in enumerate(r):
+            key = f"{name}_{i}"
+            if key in STILLS:
+                s.quantize(255, method=Image.FASTOCTREE, dither=Image.NONE).save(ROOT / "web/gemini/v1" / f"{breed}_{key}.png", optimize=True)
     atlas.quantize(255, method=Image.FASTOCTREE, dither=Image.NONE).save(ROOT / "web/gemini/v1" / f"{breed}.png", optimize=True)
 
 p = ROOT / "PortfolioWidget.js"

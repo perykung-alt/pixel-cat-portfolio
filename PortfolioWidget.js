@@ -78,7 +78,7 @@ function catGrid(mood, breed) {
 // @shared-end
 
 // ---------- เวอร์ชัน & อัปเดตอัตโนมัติ ----------
-const VERSION = "6.13.0";
+const VERSION = "6.13.1";
 const REPO = "perykung-alt/pixel-cat-portfolio";
 const UPDATE_BASE = `https://raw.githubusercontent.com/${REPO}/main/`;
 const REPO_URL = `https://github.com/${REPO}`;
@@ -2390,37 +2390,32 @@ async function gemImage(name) {
     return img;
   } catch (e) { return null; }
 }
+// ท่านิ่งที่ widget ใช้ แยกเป็นไฟล์ละภาพ (ไม่ตัดจาก atlas เพราะบนเครื่องจริงบางเฟรมไม่ขึ้น)
+const GEM_STILLS = ["se_1", "ne_1", "sit_1", "sit_2", "lick_1", "lick_2", "eat_0", "eat_1", "sleep_1", "sleep_2", "jump_0", "happy_2"];
 async function loadGem(settings) {
   if (settings.look === "classic") return;
   await gemImage("room.jpg");
-  await gemImage(GEM.breed(settings.catColor) + ".png");
-}
-// ตัดภาพแมว 1 เฟรมออกจาก atlas
-function gemCut(atlas, r) {
-  const dc = new DrawContext();
-  dc.size = new Size(r[2], r[3]); dc.opaque = false; dc.respectScreenScale = false;
-  dc.drawImageAtPoint(atlas, new Point(-r[0], -r[1]));
-  return dc.getImage();
+  const cat = GEM.breed(settings.catColor);
+  await Promise.all(GEM_STILLS.map((k) => gemImage(cat + "_" + k + ".png")));
 }
 function gemIcon(cat) {
-  const atlas = GEM_IMG[GEM.breed(cat) + ".png"];
-  return atlas ? gemCut(atlas, GEM_META[GEM.breed(cat)].sit[1]) : null;
+  return GEM_IMG[GEM.breed(cat) + "_sit_1.png"] || null;
 }
 function gemScene(act, settings, wPt, hPt) {
-  const room = GEM_IMG["room.jpg"], atlas = GEM_IMG[GEM.breed(settings.catColor) + ".png"];
-  if (settings.look === "classic" || !room || !atlas) return null;
+  if (settings.look === "classic") return null;
   const W = wPt * 3, H = hPt * 3;
   const p = GEM.pose(act.a, null, act.seed), v = GEM.view(W / H, p), s = W / v.w, r = GEM.place(settings.catColor, p);
+  const room = GEM_IMG["room.jpg"], cat = GEM_IMG[GEM.breed(settings.catColor) + "_" + p.anim + "_" + p.i + ".png"];
+  if (!room || !cat) return null; // ภาพไม่ครบ = ใช้ฉากคลาสสิก ดีกว่าห้องไม่มีแมว
   const dc = new DrawContext();
   dc.size = new Size(W, H); dc.opaque = true; dc.respectScreenScale = false;
   dc.drawImageInRect(room, new Rect(-v.x * s, -v.y * s, GEM.W * s, GEM.H * s));
   dc.setFillColor(new Color("#6E281E", 0.27));
   dc.fillEllipse(new Rect((p.x + p.sx - p.sw - v.x) * s, (p.y - 16 - v.y) * s, p.sw * 2 * s, 26 * s));
-  dc.drawImageInRect(gemCut(atlas, r), new Rect((r[4] - v.x) * s, (r[5] - v.y) * s, r[2] * s, r[3] * s));
+  dc.drawImageInRect(cat, new Rect((r[4] - v.x) * s, (r[5] - v.y) * s, r[2] * s, r[3] * s));
   if (GEM.night(act.M.bkk.min / 60)) { dc.setFillColor(new Color("#1C1E5A", 0.24)); dc.fillRect(new Rect(0, 0, W, H)); }
   return dc.getImage();
 }
-// วาดฉากห้องแมวเป็นภาพสำหรับ widget (widget ขยับเองไม่ได้ จึงเปลี่ยนท่า/ตำแหน่งทุกครั้งที่รีเฟรช)
 function sceneImage(S, act, settings, wPt, hPt, ptPerCell = 1) {
   const gem = gemScene(act, settings, wPt, hPt);
   if (gem) return gem;
@@ -3347,7 +3342,7 @@ function catPreviewImage(breed, px = 4) {
 async function pickCat(current) {
   const t = new UITable(); t.showSeparators = true;
   let chosen = null;
-  for (const k of Object.keys(CAT_COLORS)) await gemImage(k + ".png");
+  for (const k of Object.keys(CAT_COLORS)) await gemImage(k + "_sit_1.png");
   const hdr = new UITableRow(); hdr.isHeader = true; hdr.height = 56;
   hdr.addText("🐱 เลือกแมว", "แตะตัวที่ชอบ · ✓ = ตัวที่ใช้อยู่"); t.addRow(hdr);
   for (const k of Object.keys(CAT_COLORS)) {
