@@ -318,13 +318,14 @@ function startRoom() {
     let squash = 0;
     if (room.sq) { const st = (now - room.sq.t0) / 1000; squash = room.sq.amp * Math.exp(-6 * st) * Math.cos(st * 22); if (st > 1) room.sq = null; }
     const classic = data.settings.look === "classic";
-    const rm = classic ? null : gemWeb("room.jpg"), at = classic ? null : gemWeb(GEM.breed(data.settings.catColor) + ".png");
+    const R = GEM.room(markets().bkk.min / 60, festivalAt(Date.now(), data.settings.fest));
+    const rm = classic ? null : gemWeb(R.file) || gemWeb("room.jpg"), at = classic ? null : gemWeb(GEM.breed(data.settings.catColor) + ".png");
     const gem = !!(rm && at), W = gem ? 1000 : cw * px, H = gem ? Math.round(1000 * ch / cw) : ch * px;
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; ctx.imageSmoothingEnabled = false; }
     cv.style.imageRendering = gem ? "auto" : "pixelated";
     ctx.clearRect(0, 0, cv.width, cv.height);
     if (gem) {
-      GEM.draw(ctx, W, H, rm, at, data.settings.catColor, a, reduceMotion() ? null : now / 1000, act.seed, markets().bkk.min / 60);
+      GEM.draw(ctx, W, H, rm, at, data.settings.catColor, a, reduceMotion() ? null : now / 1000, act.seed, R.tint);
       ctx.font = "700 44px sans-serif"; ctx.textAlign = "center"; ctx.lineWidth = 7; ctx.strokeStyle = "#3B2418";
       for (const f of room.fx) {
         if (!f.text) continue;

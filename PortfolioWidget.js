@@ -78,7 +78,7 @@ function catGrid(mood, breed) {
 // @shared-end
 
 // ---------- เวอร์ชัน & อัปเดตอัตโนมัติ ----------
-const VERSION = "6.13.1";
+const VERSION = "6.14.0";
 const REPO = "perykung-alt/pixel-cat-portfolio";
 const UPDATE_BASE = `https://raw.githubusercontent.com/${REPO}/main/`;
 const REPO_URL = `https://github.com/${REPO}`;
@@ -2351,21 +2351,26 @@ function makeGem(META) {
     return [f[0], f[1], f[2], f[3], p.flip ? p.x - f[4] - f[2] : p.x + f[4], p.y + f[5]];
   }
   const night = (hour) => hour >= 19 || hour < 6;
-  function draw(ctx, cw, ch, room, atlas, cat, activity, clock, seed, hour) {
+  // เลือกภาพห้องตามวันเทศกาลก่อน แล้วค่อยตามเวลา · tint = เทศกาลที่ภาพเป็นกลางวัน แต่ตอนนี้กลางคืน
+  function room(hour, fest) {
+    const day = fest === "valentine" || fest === "songkran" || fest === "christmas";
+    return { file: fest ? "room_" + fest + ".jpg" : night(hour) ? "room_night.jpg" : "room.jpg", tint: day && night(hour) };
+  }
+  function draw(ctx, cw, ch, img, atlas, cat, activity, clock, seed, tint) {
     const p = pose(activity, clock, seed), v = view(cw / ch, p), s = cw / v.w, r = place(cat, p);
     ctx.setTransform(s, 0, 0, s, -v.x * s, -v.y * s);
     ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(room, 0, 0, W, H);
+    ctx.drawImage(img, 0, 0, W, H);
     ctx.fillStyle = "rgba(110,40,30,0.27)";
     ctx.beginPath(); ctx.ellipse(p.x + p.sx, p.y - 3, p.sw, 13, 0, 0, Math.PI * 2); ctx.fill();
     ctx.save();
     if (p.flip) { ctx.translate(r[4] * 2 + r[2], 0); ctx.scale(-1, 1); }
     ctx.drawImage(atlas, r[0], r[1], r[2], r[3], r[4], r[5], r[2], r[3]);
     ctx.restore();
-    if (night(hour)) { ctx.fillStyle = "rgba(28,30,90,0.24)"; ctx.fillRect(v.x, v.y, v.w, v.h); }
+    if (tint) { ctx.fillStyle = "rgba(28,30,90,0.24)"; ctx.fillRect(v.x, v.y, v.w, v.h); }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
   }
-  return { W, H, breed, pose, view, place, night, draw };
+  return { W, H, breed, pose, view, place, night, room, draw };
 }
 const GEM = makeGem(GEM_META);
 // @shared-end
@@ -2395,6 +2400,8 @@ const GEM_STILLS = ["se_1", "ne_1", "sit_1", "sit_2", "lick_1", "lick_2", "eat_0
 async function loadGem(settings) {
   if (settings.look === "classic") return;
   await gemImage("room.jpg");
+  const now = new Date(Date.now() + 7 * 3600e3); // เวลาไทย
+  await gemImage(GEM.room(now.getUTCHours() + now.getUTCMinutes() / 60, festivalAt(Date.now(), settings.fest)).file);
   const cat = GEM.breed(settings.catColor);
   await Promise.all(GEM_STILLS.map((k) => gemImage(cat + "_" + k + ".png")));
 }
@@ -2405,7 +2412,8 @@ function gemScene(act, settings, wPt, hPt) {
   if (settings.look === "classic") return null;
   const W = wPt * 3, H = hPt * 3;
   const p = GEM.pose(act.a, null, act.seed), v = GEM.view(W / H, p), s = W / v.w, r = GEM.place(settings.catColor, p);
-  const room = GEM_IMG["room.jpg"], cat = GEM_IMG[GEM.breed(settings.catColor) + "_" + p.anim + "_" + p.i + ".png"];
+  const R = GEM.room(act.M.bkk.min / 60, festivalAt(Date.now(), settings.fest));
+  const room = GEM_IMG[R.file] || GEM_IMG["room.jpg"], cat = GEM_IMG[GEM.breed(settings.catColor) + "_" + p.anim + "_" + p.i + ".png"];
   if (!room || !cat) return null; // ภาพไม่ครบ = ใช้ฉากคลาสสิก ดีกว่าห้องไม่มีแมว
   const dc = new DrawContext();
   dc.size = new Size(W, H); dc.opaque = true; dc.respectScreenScale = false;
@@ -2413,7 +2421,7 @@ function gemScene(act, settings, wPt, hPt) {
   dc.setFillColor(new Color("#6E281E", 0.27));
   dc.fillEllipse(new Rect((p.x + p.sx - p.sw - v.x) * s, (p.y - 16 - v.y) * s, p.sw * 2 * s, 26 * s));
   dc.drawImageInRect(cat, new Rect((r[4] - v.x) * s, (r[5] - v.y) * s, r[2] * s, r[3] * s));
-  if (GEM.night(act.M.bkk.min / 60)) { dc.setFillColor(new Color("#1C1E5A", 0.24)); dc.fillRect(new Rect(0, 0, W, H)); }
+  if (R.tint) { dc.setFillColor(new Color("#1C1E5A", 0.24)); dc.fillRect(new Rect(0, 0, W, H)); }
   return dc.getImage();
 }
 function sceneImage(S, act, settings, wPt, hPt, ptPerCell = 1) {
@@ -2787,12 +2795,12 @@ function startScene(cv,cw,ch,A,onLine){
     const now=performance.now();let a,el;
     if(tap&&now<tap.until){a=tap.a;el=(now-tap.t0)/1000}else{tap=null;let cur=A.seq[idx];el=(now-t0)/1000;if(el>cur[1]){idx=(idx+1)%A.seq.length;t0=now;el=0}a=A.seq[idx][0]}
     const per=PER[a]||4,t=(el%per)/per,ft=((now/1000)%(FT[a]||2))/(FT[a]||2);
-    const rm=A.look!=='classic'&&gimg('room.jpg'),at=rm&&gimg(GEM.breed(A.cat)+'.png');
+    const R=GEM.room(A.hour,A.fest),ri=A.look!=='classic'&&gimg(R.file),rm=ri&&(ri.complete&&ri.naturalWidth?ri:gimg('room.jpg')),at=rm&&gimg(GEM.breed(A.cat)+'.png');
     const gem=at&&rm.complete&&rm.naturalWidth&&at.complete&&at.naturalWidth;
     const W=gem?1000:cw*px,H=gem?Math.round(1000*ch/cw):ch*px;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;ctx.imageSmoothingEnabled=false}
     cv.style.imageRendering=gem?'auto':'pixelated';
     ctx.clearRect(0,0,cv.width,cv.height);
-    if(gem)GEM.draw(ctx,W,H,rm,at,A.cat,a,now/1000,A.seed,A.hour);
+    if(gem)GEM.draw(ctx,W,H,rm,at,A.cat,a,now/1000,A.seed,R.tint);
     else ENGINE.renderScene(P,{fest:A.fest||null,decor:A.decor||[],clock:now/1000,w:cw,h:ch,activity:a,mood:tap?'happy':A.mood,sleepy:A.sleepy,t,ft,seed:A.seed,hour:A.hour,catColor:A.cat,chartUp:a==='watchUS'?A.usUp:A.thUp,catX:Math.round((cw-34)*.35)});
     const ln=tap?'เมี้ยว! เล่นด้วยกัน~':(A.lines[a]||'');if(ln!==lastLine&&onLine){lastLine=ln;onLine(ln)}
   }
