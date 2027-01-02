@@ -78,7 +78,7 @@ function catGrid(mood, breed) {
 // @shared-end
 
 // ---------- เวอร์ชัน & อัปเดตอัตโนมัติ ----------
-const VERSION = "6.14.0";
+const VERSION = "6.14.1";
 const REPO = "perykung-alt/pixel-cat-portfolio";
 const UPDATE_BASE = `https://raw.githubusercontent.com/${REPO}/main/`;
 const REPO_URL = `https://github.com/${REPO}`;
@@ -2380,7 +2380,7 @@ const GEM_IMG = {};
 async function gemImage(name) {
   if (GEM_IMG[name]) return GEM_IMG[name];
   try {
-    const lf = FileManager.local(), dir = lf.joinPath(lf.documentsDirectory(), "pcp-gemini-v1");
+    const lf = FileManager.local(), dir = lf.joinPath(lf.documentsDirectory(), "pcp-gemini-v2");
     if (!lf.fileExists(dir)) lf.createDirectory(dir, true);
     const path = lf.joinPath(dir, name);
     if (!lf.fileExists(path)) {
