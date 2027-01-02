@@ -14,7 +14,7 @@ const LS = {
 function loadData() {
   const d = LS.get("pcp:data", null) || { holdings: [], navs: {}, fresh: true };
   d.holdings ||= []; d.navs ||= {}; d.manual ||= {};
-  d.settings = Object.assign({}, DEFAULT_SETTINGS, d.settings || {});
+  d.settings = Object.assign({}, DEFAULT_SETTINGS, d.settings || {}); d.settings.catColor = GEM.breed(d.settings.catColor);
   return d;
 }
 let data = loadData();
@@ -45,7 +45,7 @@ async function pushNow() {
 }
 function adopt(c) {
   data = Object.assign({ holdings: [], navs: {}, manual: {} }, c.data);
-  data.settings = Object.assign({}, DEFAULT_SETTINGS, data.settings || {}); data.manual ||= {}; data.navs ||= {};
+  data.settings = Object.assign({}, DEFAULT_SETTINGS, data.settings || {}); data.settings.catColor = GEM.breed(data.settings.catColor); data.manual ||= {}; data.navs ||= {};
   if (Array.isArray(c.hist) && c.hist.length >= hist.length) { hist = c.hist; LS.set("pcp:hist", hist); }
   save({ touch: false }); applyTheme(); refresh();
 }
@@ -279,6 +279,12 @@ function gameAfterRefresh() {
   const ev = gameTick(data, S, Date.now(), true);
   if (ev.length) { save(); juice(ev); }
 }
+const gemImgs = {};
+function gemWeb(name) {
+  if (!gemImgs[name]) { const i = new Image(); i.src = GEM_DIR + name; gemImgs[name] = i; }
+  const i = gemImgs[name];
+  return i.complete && i.naturalWidth ? i : null;
+}
 function startRoom() {
   const cv = $("room"), cw = 150, ch = 104, px = 3, ctx = cv.getContext("2d");
   cv.width = cw * px; cv.height = ch * px; ctx.imageSmoothingEnabled = false;
@@ -311,8 +317,21 @@ function startRoom() {
     room.fx = room.fx.filter((f) => now - f.t0 < 2200);
     let squash = 0;
     if (room.sq) { const st = (now - room.sq.t0) / 1000; squash = room.sq.amp * Math.exp(-6 * st) * Math.cos(st * 22); if (st > 1) room.sq = null; }
+    const classic = data.settings.look === "classic";
+    const rm = classic ? null : gemWeb("room.jpg"), at = classic ? null : gemWeb(GEM.breed(data.settings.catColor) + ".png");
+    const gem = !!(rm && at), W = gem ? 1000 : cw * px, H = gem ? Math.round(1000 * ch / cw) : ch * px;
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; ctx.imageSmoothingEnabled = false; }
+    cv.style.imageRendering = gem ? "auto" : "pixelated";
     ctx.clearRect(0, 0, cv.width, cv.height);
-    ENGINE.renderScene(P, {
+    if (gem) {
+      GEM.draw(ctx, W, H, rm, at, data.settings.catColor, a, reduceMotion() ? null : now / 1000, act.seed, markets().bkk.min / 60);
+      ctx.font = "700 44px sans-serif"; ctx.textAlign = "center"; ctx.lineWidth = 7; ctx.strokeStyle = "#3B2418";
+      for (const f of room.fx) {
+        if (!f.text) continue;
+        const age = (now - f.t0) / 1000, y = H * 0.5 - age * 90;
+        ctx.globalAlpha = Math.max(0, 1 - age / 2.2); ctx.strokeText(f.text, W * 0.55, y); ctx.fillStyle = f.color; ctx.fillText(f.text, W * 0.55, y); ctx.globalAlpha = 1;
+      }
+    } else ENGINE.renderScene(P, {
       clock: reduceMotion() ? null : now / 1000, w: cw, h: ch, activity: a, mood: room.tap ? "happy" : act.mood, sleepy: act.sleepy, t, ft, seed: act.seed % 97,
       hour: markets().bkk.min / 60, catColor: data.settings.catColor,
       chartUp: a === "watchUS" ? (S ? S.cats.us.day + S.cats.fund.day >= 0 : true) : (S ? S.cats.thai.day >= 0 : true),
@@ -715,6 +734,15 @@ function bindAlerts() {
 // ---------- เลือกแมว (มีรูปตัวอย่าง: หน้าตรง + ท่าเดิน ตัวที่เลือกเดินได้) ----------
 let pickTimer = null;
 function drawCatPreview(cv, breed, t) {
+  const atlas = data.settings.look === "classic" ? null : gemWeb(breed + ".png");
+  if (atlas) {
+    const f = GEM_META[breed].se[Math.floor(t * 8) % 4], ref = GEM_META[breed].se[0];
+    cv.width = ref[2] + 30; cv.height = ref[3] + 20; cv.style.imageRendering = "auto";
+    cv.getContext("2d").drawImage(atlas, f[0], f[1], f[2], f[3], cv.width / 2 + f[4], cv.height - 8 + f[5], f[2], f[3]);
+    return;
+  }
+  cv.style.imageRendering = "pixelated";
+  if (data.settings.look !== "classic") gemImgs[breed + ".png"].addEventListener("load", () => { if (cv.isConnected) drawCatPreview(cv, breed, t); }, { once: true });
   const front = catGrid("happy", breed), iso = ENGINE.catSprite("walk", t, breed, 0, 0.9, { eyes: "open" });
   const pal = Object.assign({}, SPR.fixed, SPR.palettes[breed] || SPR.palettes.orange);
   const fw = front[0].length, iw = 33, h = 30, px = 4;
@@ -746,6 +774,8 @@ function renderSet() {
   $("sName").value = st.catName;
   renderCatPicker();
   $("sTheme").value = st.theme;
+  $("sLook").value = st.look || "gemini";
+  $("sLook").onchange = () => { st.look = $("sLook").value; save(); renderCatPicker(); };
   $("sFest").innerHTML = [["auto", "อัตโนมัติตามวันจริง"], ["off", "ปิดเทศกาล"], ...FEST_ORDER.map((k) => [k, `ลองดู: ${FESTIVALS[k].emoji} ${FESTIVALS[k].name}`])].map(([k, n]) => `<option value="${k}">${n}</option>`).join("");
   $("sFest").value = st.fest || "auto";
   $("sGoal").value = st.goal || "";

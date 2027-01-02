@@ -58,8 +58,8 @@ function looksLikeThaiFund(sym) {
   return false;
 }
 const TYPE_ORDER = ["thai", "us", "fund", "crypto", "gold"];
-const CAT_COLORS = { siamese: "วิเชียรมาศ (สยาม)", scottish: "สกอตทิชโฟลด์ ทับบี้", british: "บริติช น้ำตาลเข้ม", orange: "ส้มลายเสือ", gray: "เทาสลิด", black: "ดำตาเหลือง", white: "ขาวตาฟ้า", calico: "สามสี" };
-const DEFAULT_SETTINGS = { catName: "ส้มจี๊ด", catColor: "orange", theme: "auto", goal: 0, fundInfo: {}, autoUpdate: true, notify: true };
+const CAT_COLORS = { orange: "ส้มลายเสือ", siamese: "วิเชียรมาศ (สยาม)", scottish: "สกอตทิชโฟลด์ ทับบี้", british: "บริติช สีทอง" };
+const DEFAULT_SETTINGS = { catName: "ส้มจี๊ด", catColor: "orange", look: "gemini", theme: "auto", goal: 0, fundInfo: {}, autoUpdate: true, notify: true };
 
 // ---------- สไปรต์แมวพิกเซล ----------
 const SPR = {"base":["......................","..K..........K........",".KPK........KPK.......",".KPPK......KPPK.......","KOPPOKKKKKKOPPOK......","KOOOOODOODOOOOOK......","KOOOOOODDOOOOOOK......","KOOEEOOOOOOEEOOK......","KOOEWOOOOOOEWOOK......","KPOOOOLNNLOOOOPK......","KOOOOLKLLKLOOOOK......",".KOOOOLLLLOOOOK.......","..KKOOOOOOOOKK...KK...","..KOOOLLLLOOOK..KOOK..",".KOODLLLLLLDOOK..KOK..",".KOODLLLLLLDOOK.KOK...",".KOOOLLLLLLOOOKKOK....",".KLLKOOLLOOKLLKOOK....","ccKKKKKKKKKKKKKKKcc...","cCCCCCCCCCCCCCCCCCCc..",".cccccccccccccccccc..."],"eyes":{"normal":[["KOOEEOOOOOOEEOOK",7],["KOOEWOOOOOOWEOOK",8]],"happy":[["KOOKKOOOOOOKKOOK",7],["KOKOOKOOOOKOOKOK",8]],"sad":[["KOKOOOOOOOOOOKOK",6],["KOOKEOOOOOOEKOOK",7],["KOOEWOOOOOOWEOOK",8]],"sleep":[["KOOOOOOOOOOOOOOK",7],["KOKKKOOOOOOKKKOK",8]],"wow":[["KOOEEOODDOOEEOOK",6],["KOEEWOOOOOOEEWOK",7],["KOEEEOOOOOOEEEOK",8]]},"mouth":{"normal":["KOOOOLKLLKLOOOOK",10],"happy":["KOOOOLKLLKLOOOOK",10],"sad":["KOOOOLLKKLLOOOOK",10],"sleep":["KOOOOLLKKLLOOOOK",10],"wow":["KOOOOLLKKLLOOOOK",10]},"extra":{"sad":[[3,9,"B"],[3,10,"B"]],"wow":[[19,1,"Y"],[18,2,"Y"],[19,2,"W"],[20,2,"Y"],[17,3,"Y"],[18,3,"W"],[19,3,"W"],[20,3,"W"],[21,3,"Y"],[18,4,"Y"],[19,4,"W"],[20,4,"Y"],[19,5,"Y"]],"happy":[[17,3,"P"],[18,3,"P"],[20,3,"P"],[21,3,"P"],[17,4,"P"],[18,4,"P"],[19,4,"P"],[20,4,"P"],[21,4,"P"],[18,5,"P"],[19,5,"P"],[20,5,"P"],[19,6,"P"],[18,3,"W"]],"sleep":[[18,0,"Z"],[19,0,"Z"],[20,0,"Z"],[21,0,"Z"],[20,1,"Z"],[19,2,"Z"],[18,3,"Z"],[19,3,"Z"],[20,3,"Z"],[21,3,"Z"]]},"palettes":{"orange":{"K":"#6A2826","O":"#EF9543","D":"#CB6C2D","L":"#FFDFB5","P":"#FF8FA3","N":"#E8789A","E":"#2A1A12","W":"#FFFFFF"},"gray":{"K":"#22252E","O":"#9AA3B2","D":"#6B7385","L":"#E9EDF3","P":"#FF9EB1","N":"#E2627F","E":"#14161C","W":"#FFFFFF"},"black":{"K":"#0E0E14","O":"#3A3A4A","D":"#2A2A36","L":"#5A5A70","P":"#FF8FA3","N":"#E85A7A","E":"#FFD84A","W":"#FFFFFF"},"white":{"K":"#4A3F3A","O":"#FFF8EE","D":"#F0DCC4","L":"#FFFFFF","P":"#FFA8B8","N":"#F07A93","E":"#3A6FD8","W":"#FFFFFF"},"calico":{"K":"#3A2418","O":"#FFF5E6","D":"#F28C38","L":"#FFFFFF","P":"#FF9EB1","N":"#E85A7A","E":"#2A1A12","W":"#FFFFFF"},"scottish":{"K":"#2E2620","O":"#9C8B74","D":"#55473A","L":"#FFFFFF","P":"#E9A0A8","N":"#C97B7B","E":"#1F2620","W":"#FFFFFF","G":"#93AE80"},"british":{"K":"#2A1A10","O":"#8A5A2E","D":"#5A3519","L":"#D9B88A","P":"#D9928A","N":"#B5655E","E":"#C7861A","W":"#FFF3D0"},"siamese":{"K":"#2B1D15","O":"#F1E2C6","D":"#4A3326","L":"#4A3326","M":"#FBF3E3","P":"#FF9EB1","N":"#1E140E","E":"#3D7FE0","W":"#FFFFFF","G":"#93AE80"}},"fixed":{"C":"#E2464F","c":"#9E2A3A","B":"#5BC0FF","Y":"#FFD84A","Z":"#8FB8FF","G":"#93AE80"},"breeds":{"scottish":{"rows":{"1":"................","2":"................","3":".KKK........KKK.","4":"KODOKKKKKKKKODOK","5":"KOOOODODDODOOOOK","6":"KOOOOOODDOOOOOOK","14":".KODDLLLLLLDDOK.","15":".KOOOLLLLLLOOOK."},"eyes":{"normal":[["KOOGGOODDOOGGOOK",6],["KOGEWOOOOOOWEGOK",7],["KOGEEOOOOOOEEGOK",8]],"wow":[["KOGGGOODDOOGGGOK",6],["KOGEWOOOOOOWEGOK",7],["KOGEEOOOOOOEEGOK",8]]}},"british":{"rows":{"1":"................","2":"................","3":".KK..........KK.","4":"KPPKKKKKKKKKKPPK","5":"KOOOOOODDOOOOOOK","6":"KOOOOOOOOOOOOOOK"},"eyes":{"normal":[["KOOKKOOOOOOKKOOK",7],["KOOEEOOOOOOEEOOK",8]]}},"siamese":{"rows":{"5":"KOOOOOOOOOOOOOOK","6":"KOOOOOOOOOOOOOOK"},"post":{"2":"_DD_________DD_","3":"_DDD_______DDD_","4":"__DD________DD__","9":"_O__DDD__DDD__O_","13":"______MMMM_______DD___","14":"_____MMMMMM_______D___","15":"_____MMMMMM______D____","16":"_____MMMMMM_____D_____","17":"_______________DD_____","7":"______DDDD______","8":"_____DDDDDD_____"}}}};
@@ -78,7 +78,7 @@ function catGrid(mood, breed) {
 // @shared-end
 
 // ---------- เวอร์ชัน & อัปเดตอัตโนมัติ ----------
-const VERSION = "6.12.0";
+const VERSION = "6.13.0";
 const REPO = "perykung-alt/pixel-cat-portfolio";
 const UPDATE_BASE = `https://raw.githubusercontent.com/${REPO}/main/`;
 const REPO_URL = `https://github.com/${REPO}`;
@@ -2304,9 +2304,126 @@ function makeCatEngine(SPR) {
   return { catCells, catSprite, renderScene, breedOpts, catPalette, POSES, W, H, PROPS };
 }
 // @shared-end
+// @shared-begin
+// ---------- ธีมห้อง/แมวจากภาพวาด (Gemini) ----------
+const GEM_DIR = "gemini/v1/";
+const GEM_META = {"orange":{"se":[[0,0,134,139,-67,-139],[136,0,137,131,-69,-139],[275,0,137,131,-69,-139],[414,0,137,131,-69,-139]],"ne":[[0,141,142,137,-71,-137],[144,141,142,137,-71,-137],[288,141,142,137,-71,-137],[432,141,142,134,-71,-136]],"sit":[[0,280,136,152,-68,-152],[138,280,142,139,-74,-139],[282,280,147,139,-79,-139],[431,280,137,150,-69,-150]],"lick":[[0,434,142,150,-71,-150],[144,434,142,134,-71,-134],[288,434,145,139,-74,-139],[435,434,145,139,-74,-139]],"sleep":[[0,586,139,90,-70,-90],[141,586,139,90,-70,-90],[282,586,141,92,-70,-92],[425,586,139,90,-70,-90]],"eat":[[0,680,142,120,-71,-120],[144,680,148,100,-77,-100],[294,680,142,122,-71,-122],[438,680,143,100,-72,-100]],"jump":[[0,804,144,88,-86,-92],[146,804,153,125,-79,-129],[301,804,161,110,-68,-150],[464,804,150,118,-54,-118]],"happy":[[0,931,141,116,-70,-116],[143,931,135,146,-68,-149],[280,931,141,161,-71,-161],[423,931,136,136,-66,-136]]},"siamese":{"se":[[0,0,133,139,-67,-139],[135,0,136,130,-69,-138],[273,0,136,131,-70,-139],[411,0,136,131,-69,-139]],"ne":[[0,141,142,136,-71,-136],[144,141,142,136,-71,-136],[288,141,142,136,-71,-136],[432,141,142,134,-71,-136]],"sit":[[0,279,136,152,-68,-152],[138,279,142,139,-74,-139],[282,279,147,139,-79,-139],[431,279,136,150,-68,-150]],"lick":[[0,433,142,149,-71,-149],[144,433,142,133,-71,-133],[288,433,145,139,-74,-139],[435,433,145,139,-74,-139]],"sleep":[[0,584,139,90,-70,-90],[141,584,140,90,-70,-90],[283,584,141,92,-70,-92],[426,584,139,90,-70,-90]],"eat":[[0,678,142,121,-71,-121],[144,678,148,101,-77,-101],[294,678,142,123,-71,-123],[438,678,143,101,-72,-101]],"jump":[[0,803,144,88,-86,-92],[146,803,153,124,-79,-128],[301,803,161,110,-69,-150],[464,803,150,118,-54,-118]],"happy":[[0,929,141,115,-70,-115],[143,929,136,146,-69,-148],[281,929,141,160,-71,-160],[424,929,136,135,-66,-135]]},"scottish":{"se":[[0,0,133,128,-67,-128],[135,0,136,122,-69,-130],[273,0,136,122,-69,-131],[411,0,136,123,-70,-130]],"ne":[[0,130,139,127,-69,-127],[141,130,139,127,-69,-127],[282,130,139,127,-69,-127],[423,130,140,125,-69,-127]],"sit":[[0,259,136,142,-68,-142],[138,259,141,128,-73,-128],[281,259,146,128,-78,-128],[429,259,136,140,-68,-140]],"lick":[[0,403,140,139,-70,-139],[142,403,140,125,-70,-125],[284,403,143,129,-73,-129],[429,403,142,128,-72,-128]],"sleep":[[0,544,139,89,-70,-89],[141,544,139,90,-70,-90],[282,544,140,91,-70,-91],[424,544,139,90,-70,-90]],"eat":[[0,637,142,112,-71,-112],[144,637,146,101,-75,-101],[292,637,142,114,-71,-114],[436,637,143,101,-72,-101]],"jump":[[0,753,143,82,-86,-86],[145,753,151,114,-78,-118],[298,753,160,104,-68,-144],[460,753,149,118,-53,-118]],"happy":[[0,873,140,112,-70,-112],[142,873,135,134,-68,-136],[279,873,140,149,-71,-149],[421,873,135,135,-66,-135]]},"british":{"se":[[0,0,133,137,-66,-137],[135,0,136,128,-69,-137],[273,0,136,128,-69,-137],[411,0,136,128,-69,-137]],"ne":[[0,139,141,136,-70,-136],[143,139,142,136,-71,-136],[287,139,140,136,-70,-136],[429,139,140,133,-71,-135]],"sit":[[0,277,135,150,-68,-150],[137,277,142,136,-74,-136],[281,277,145,136,-78,-136],[428,277,136,148,-68,-148]],"lick":[[0,429,141,147,-70,-147],[143,429,142,132,-72,-132],[287,429,145,137,-74,-137],[434,429,145,136,-74,-136]],"sleep":[[0,578,139,89,-70,-89],[141,578,140,90,-70,-90],[283,578,141,92,-70,-92],[426,578,140,90,-70,-90]],"eat":[[0,672,142,119,-71,-119],[144,672,149,101,-78,-101],[295,672,142,121,-71,-121],[439,672,143,101,-72,-101]],"jump":[[0,795,142,86,-86,-91],[144,795,152,122,-79,-127],[298,795,160,107,-68,-148],[460,795,150,119,-54,-119]],"happy":[[0,919,140,113,-70,-113],[142,919,136,143,-69,-146],[280,919,141,159,-71,-159],[423,919,136,135,-66,-136]]}};
+// ใช้ toString() ฝังลง WebView ได้ จึงห้ามอ้างตัวแปรภายนอก
+function makeGem(META) {
+  const W = 1152, H = 864;
+  const breed = (k) => (META[k] ? k : "orange");
+  const PATH = [[490, 622, 590, 672, "se", false], [590, 672, 710, 612, "ne", false], [710, 612, 610, 562, "ne", true], [610, 562, 490, 622, "se", true]];
+  const ORDER = { sit: [0, 3, 1, 2, 1, 2, 3, 0], lick: [0, 3, 1, 2, 1, 2, 3, 0], eat: [0, 1, 0, 1, 2, 3, 2, 3], sleep: [0, 1, 2, 3], jump: [0, 1, 2, 3], happy: [0, 1, 2, 1, 2, 3] };
+  const MS = { sit: [260], lick: [260], eat: [300], sleep: [480], jump: [350, 130, 220, 320], happy: [250, 220, 450, 200, 450, 300] };
+  function frameAt(anim, clock) {
+    const o = ORDER[anim], d = MS[anim], dur = o.map((_, i) => d[i % d.length]);
+    let t = (clock * 1000) % dur.reduce((a, b) => a + b, 0), i = 0;
+    while (t >= dur[i]) t -= dur[i++];
+    return o[i];
+  }
+  // clock = วินาที (เคลื่อนไหว) · null = ภาพนิ่ง (widget: ห้ามกลับด้าน เพราะ DrawContext ทำไม่ได้)
+  function pose(activity, clock, seed) {
+    const still = clock == null;
+    if (activity === "walk" || activity === "yarn" || activity === "zoomies" || activity === "run") {
+      const fast = activity === "zoomies" || activity === "run" ? 2.2 : 1;
+      const len = PATH.map((p) => Math.hypot(p[2] - p[0], p[3] - p[1]));
+      let d = still ? len[seed % 2] * 0.5 + (seed % 2 ? len[0] : 0) : (clock * 85 * fast) % len.reduce((a, b) => a + b, 0), n = 0;
+      while (d >= len[n]) d -= len[n++];
+      const [x0, y0, x1, y1, anim, flip] = PATH[n], k = d / len[n];
+      return { anim, i: still ? 1 : Math.floor(clock * 7.7 * fast) % 4, x: x0 + (x1 - x0) * k, y: y0 + (y1 - y0) * k, flip, sx: 0, sw: 48 };
+    }
+    const anim = activity === "eat" ? "eat" : activity === "sleep" || activity === "loaf" || activity === "sulk" ? "sleep" : activity === "groom" ? "lick" :
+      activity === "pounce" || activity === "stretch" ? "jump" : activity === "butterfly" ? "happy" : "sit";
+    const i = still ? (anim === "jump" ? 0 : anim === "happy" ? 2 : anim === "eat" ? seed % 2 : 1 + (seed % 2)) : frameAt(anim, clock);
+    const bed = activity === "sleep";
+    return { anim, i, x: bed ? 435 : 625, y: bed ? 545 : 645, flip: false, sx: anim === "sleep" ? 0 : 6, sw: anim === "eat" || anim === "sleep" ? 75 : 52 };
+  }
+  // ส่วนของภาพห้องที่จะแสดง ตามสัดส่วนกรอบ
+  function view(aspect, p) {
+    let h = aspect > 1.8 ? 430 : 720, w = h * aspect;
+    if (w > W) { w = W; h = w / aspect; }
+    const cy = aspect > 1.8 ? p.y - 90 : 440;
+    return { x: (W - w) / 2, y: Math.max(0, Math.min(H - h, cy - h / 2)), w, h };
+  }
+  // ตำแหน่งภาพแมวบนพิกัดห้อง: [sx, sy, sw, sh, dx, dy]
+  function place(cat, p) {
+    const f = META[breed(cat)][p.anim][p.i];
+    return [f[0], f[1], f[2], f[3], p.flip ? p.x - f[4] - f[2] : p.x + f[4], p.y + f[5]];
+  }
+  const night = (hour) => hour >= 19 || hour < 6;
+  function draw(ctx, cw, ch, room, atlas, cat, activity, clock, seed, hour) {
+    const p = pose(activity, clock, seed), v = view(cw / ch, p), s = cw / v.w, r = place(cat, p);
+    ctx.setTransform(s, 0, 0, s, -v.x * s, -v.y * s);
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(room, 0, 0, W, H);
+    ctx.fillStyle = "rgba(110,40,30,0.27)";
+    ctx.beginPath(); ctx.ellipse(p.x + p.sx, p.y - 3, p.sw, 13, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.save();
+    if (p.flip) { ctx.translate(r[4] * 2 + r[2], 0); ctx.scale(-1, 1); }
+    ctx.drawImage(atlas, r[0], r[1], r[2], r[3], r[4], r[5], r[2], r[3]);
+    ctx.restore();
+    if (night(hour)) { ctx.fillStyle = "rgba(28,30,90,0.24)"; ctx.fillRect(v.x, v.y, v.w, v.h); }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  return { W, H, breed, pose, view, place, night, draw };
+}
+const GEM = makeGem(GEM_META);
+// @shared-end
 const CAT_ENGINE = makeCatEngine(SPR);
+// ภาพของธีม Gemini: โหลดครั้งเดียวแล้วเก็บไว้ในเครื่อง (ออฟไลน์/โหลดไม่ได้ = ใช้ธีมคลาสสิกแทน)
+const GEM_IMG = {};
+async function gemImage(name) {
+  if (GEM_IMG[name]) return GEM_IMG[name];
+  try {
+    const lf = FileManager.local(), dir = lf.joinPath(lf.documentsDirectory(), "pcp-gemini-v1");
+    if (!lf.fileExists(dir)) lf.createDirectory(dir, true);
+    const path = lf.joinPath(dir, name);
+    if (!lf.fileExists(path)) {
+      const r = new Request(UPDATE_BASE + "web/" + GEM_DIR + name);
+      r.timeoutInterval = 10;
+      const data = await r.load();
+      if (r.response && r.response.statusCode && r.response.statusCode !== 200) return null;
+      lf.write(path, data);
+    }
+    const img = lf.readImage(path);
+    if (img) GEM_IMG[name] = img;
+    return img;
+  } catch (e) { return null; }
+}
+async function loadGem(settings) {
+  if (settings.look === "classic") return;
+  await gemImage("room.jpg");
+  await gemImage(GEM.breed(settings.catColor) + ".png");
+}
+// ตัดภาพแมว 1 เฟรมออกจาก atlas
+function gemCut(atlas, r) {
+  const dc = new DrawContext();
+  dc.size = new Size(r[2], r[3]); dc.opaque = false; dc.respectScreenScale = false;
+  dc.drawImageAtPoint(atlas, new Point(-r[0], -r[1]));
+  return dc.getImage();
+}
+function gemIcon(cat) {
+  const atlas = GEM_IMG[GEM.breed(cat) + ".png"];
+  return atlas ? gemCut(atlas, GEM_META[GEM.breed(cat)].sit[1]) : null;
+}
+function gemScene(act, settings, wPt, hPt) {
+  const room = GEM_IMG["room.jpg"], atlas = GEM_IMG[GEM.breed(settings.catColor) + ".png"];
+  if (settings.look === "classic" || !room || !atlas) return null;
+  const W = wPt * 3, H = hPt * 3;
+  const p = GEM.pose(act.a, null, act.seed), v = GEM.view(W / H, p), s = W / v.w, r = GEM.place(settings.catColor, p);
+  const dc = new DrawContext();
+  dc.size = new Size(W, H); dc.opaque = true; dc.respectScreenScale = false;
+  dc.drawImageInRect(room, new Rect(-v.x * s, -v.y * s, GEM.W * s, GEM.H * s));
+  dc.setFillColor(new Color("#6E281E", 0.27));
+  dc.fillEllipse(new Rect((p.x + p.sx - p.sw - v.x) * s, (p.y - 16 - v.y) * s, p.sw * 2 * s, 26 * s));
+  dc.drawImageInRect(gemCut(atlas, r), new Rect((r[4] - v.x) * s, (r[5] - v.y) * s, r[2] * s, r[3] * s));
+  if (GEM.night(act.M.bkk.min / 60)) { dc.setFillColor(new Color("#1C1E5A", 0.24)); dc.fillRect(new Rect(0, 0, W, H)); }
+  return dc.getImage();
+}
 // วาดฉากห้องแมวเป็นภาพสำหรับ widget (widget ขยับเองไม่ได้ จึงเปลี่ยนท่า/ตำแหน่งทุกครั้งที่รีเฟรช)
 function sceneImage(S, act, settings, wPt, hPt, ptPerCell = 1) {
+  const gem = gemScene(act, settings, wPt, hPt);
+  if (gem) return gem;
   const cw = Math.floor(wPt / ptPerCell), ch = Math.floor(hPt / ptPerCell), px = 3;
   const dc = newCtx(cw * px, ch * px);
   const P = (x, y, w, h, hex, a) => { if (w <= 0 || h <= 0) return; dc.setFillColor(col(hex, a == null || a >= 1 ? null : a)); dc.fillRect(new Rect(x * px, y * px, w * px, h * px)); };
@@ -2461,7 +2578,8 @@ function holdingsList(w, S, max = 12, rowH = 20, fs = 11) {
 function emptyWidget(w, settings) {
   w.setPadding(12, 12, 12, 12);
   const row = w.addStack(); row.layoutHorizontally(); row.centerAlignContent();
-  const ci = row.addImage(catImage("normal", settings.catColor)); ci.imageSize = new Size(55, 53);
+  const gi = settings.look === "classic" ? null : gemIcon(settings.catColor);
+  const ci = row.addImage(gi || catImage("normal", settings.catColor)); ci.imageSize = gi ? new Size(55, 55 * gi.size.height / gi.size.width) : new Size(55, 53);
   row.addSpacer(8);
   bubble(row, "เพิ่มพอร์ตให้แมวดูแลหน่อย~ แตะเพื่อเปิด", 10, 3);
   return w;
@@ -2655,13 +2773,15 @@ function animPayload(S, act, settings) {
   for (const [a] of seq.concat([["zoomies"], ["butterfly"]])) lines[a] = actLine(S, Object.assign({}, act, { a }));
   const dot = (st) => (st.open ? "#3CCB6B" : st.state === "pre" || st.state === "break" || st.state === "after" ? "#E8A33A" : "#8A8A8A");
   return {
-    seq, lines, mood: act.mood, sleepy: act.sleepy, cat: settings.catColor, hour: act.M.bkk.min / 60, seed: act.seed % 97, decor: settings._decor || [], fest: festivalAt(Date.now(), settings.fest),
+    seq, lines, mood: act.mood, sleepy: act.sleepy, cat: settings.catColor, look: settings.look, hour: act.M.bkk.min / 60, seed: act.seed % 97, decor: settings._decor || [], fest: festivalAt(Date.now(), settings.fest),
     thUp: S ? S.cats.thai.day >= 0 : true, usUp: S ? S.cats.us.day + S.cats.fund.day >= 0 : true,
     mk: [{ n: "🇹🇭 SET", l: act.M.th.label, c: dot(act.M.th) }, { n: "🇺🇸 US", l: act.M.us.label, c: dot(act.M.us) }],
   };
 }
 function animJS() {
   return `const ENGINE=(${makeCatEngine.toString()})(D.spr);
+const GEM=(${makeGem.toString()})(${JSON.stringify(GEM_META)});
+const gemImg={};function gimg(n){if(!gemImg[n]){const i=new Image();i.src=${JSON.stringify(UPDATE_BASE + "web/" + GEM_DIR)}+n;gemImg[n]=i}return gemImg[n]}
 function startScene(cv,cw,ch,A,onLine){
   const px=3,ctx=cv.getContext('2d');cv.width=cw*px;cv.height=ch*px;ctx.imageSmoothingEnabled=false;
   const P=(x,y,w,h,c,a)=>{if(w<=0||h<=0)return;ctx.globalAlpha=a==null?1:a;ctx.fillStyle=c;ctx.fillRect(Math.round(x*px),Math.round(y*px),w*px,h*px);ctx.globalAlpha=1};
@@ -2672,8 +2792,13 @@ function startScene(cv,cw,ch,A,onLine){
     const now=performance.now();let a,el;
     if(tap&&now<tap.until){a=tap.a;el=(now-tap.t0)/1000}else{tap=null;let cur=A.seq[idx];el=(now-t0)/1000;if(el>cur[1]){idx=(idx+1)%A.seq.length;t0=now;el=0}a=A.seq[idx][0]}
     const per=PER[a]||4,t=(el%per)/per,ft=((now/1000)%(FT[a]||2))/(FT[a]||2);
+    const rm=A.look!=='classic'&&gimg('room.jpg'),at=rm&&gimg(GEM.breed(A.cat)+'.png');
+    const gem=at&&rm.complete&&rm.naturalWidth&&at.complete&&at.naturalWidth;
+    const W=gem?1000:cw*px,H=gem?Math.round(1000*ch/cw):ch*px;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;ctx.imageSmoothingEnabled=false}
+    cv.style.imageRendering=gem?'auto':'pixelated';
     ctx.clearRect(0,0,cv.width,cv.height);
-    ENGINE.renderScene(P,{fest:A.fest||null,decor:A.decor||[],clock:now/1000,w:cw,h:ch,activity:a,mood:tap?'happy':A.mood,sleepy:A.sleepy,t,ft,seed:A.seed,hour:A.hour,catColor:A.cat,chartUp:a==='watchUS'?A.usUp:A.thUp,catX:Math.round((cw-34)*.35)});
+    if(gem)GEM.draw(ctx,W,H,rm,at,A.cat,a,now/1000,A.seed,A.hour);
+    else ENGINE.renderScene(P,{fest:A.fest||null,decor:A.decor||[],clock:now/1000,w:cw,h:ch,activity:a,mood:tap?'happy':A.mood,sleepy:A.sleepy,t,ft,seed:A.seed,hour:A.hour,catColor:A.cat,chartUp:a==='watchUS'?A.usUp:A.thUp,catX:Math.round((cw-34)*.35)});
     const ln=tap?'เมี้ยว! เล่นด้วยกัน~':(A.lines[a]||'');if(ln!==lastLine&&onLine){lastLine=ln;onLine(ln)}
   }
   frame();setInterval(frame,66);
@@ -3206,6 +3331,8 @@ async function bitkubFlow() {
 
 // รูปตัวอย่างแมว: หน้าตรง + ตัวจริงแบบ isometric (ใช้ในหน้าเลือกแมว)
 function catPreviewImage(breed, px = 4) {
+  const gi = gemIcon(breed);
+  if (gi) return gi;
   const front = catGrid("happy", breed), iso = CAT_ENGINE.catSprite("walk", 0.25, breed, 0, 0.9, { eyes: "open" });
   const pal = Object.assign({}, SPR.fixed, SPR.palettes[breed] || SPR.palettes.orange);
   const fw = front[0].length, iw = iso.x1 - iso.x0 + 1, ih = iso.y1 - iso.y0 + 1, h = Math.max(front.length, ih);
@@ -3220,6 +3347,7 @@ function catPreviewImage(breed, px = 4) {
 async function pickCat(current) {
   const t = new UITable(); t.showSeparators = true;
   let chosen = null;
+  for (const k of Object.keys(CAT_COLORS)) await gemImage(k + ".png");
   const hdr = new UITableRow(); hdr.isHeader = true; hdr.height = 56;
   hdr.addText("🐱 เลือกแมว", "แตะตัวที่ชอบ · ✓ = ตัวที่ใช้อยู่"); t.addRow(hdr);
   for (const k of Object.keys(CAT_COLORS)) {
@@ -3235,7 +3363,7 @@ async function pickCat(current) {
 }
 async function catFlow(data) {
   const st = data.settings;
-  const i = await ask("🐱 ตั้งค่าแมว", `ชื่อ: ${st.catName} · สี: ${CAT_COLORS[st.catColor]}`, ["ตั้งชื่อแมว", "เลือกพันธุ์ / สีแมว (มีรูปตัวอย่าง)", "ธีม widget", `🎉 เทศกาล (${st.fest === "off" ? "ปิด" : st.fest && FESTIVALS[st.fest] ? FESTIVALS[st.fest].name : "อัตโนมัติ"})`]);
+  const i = await ask("🐱 ตั้งค่าแมว", `ชื่อ: ${st.catName} · สี: ${CAT_COLORS[st.catColor]}`, ["ตั้งชื่อแมว", "เลือกพันธุ์ / สีแมว (มีรูปตัวอย่าง)", "ธีม widget", `🎉 เทศกาล (${st.fest === "off" ? "ปิด" : st.fest && FESTIVALS[st.fest] ? FESTIVALS[st.fest].name : "อัตโนมัติ"})`, `🖼 ภาพห้อง: ${st.look === "classic" ? "คลาสสิก" : "Gemini"} (แตะเพื่อสลับ)`]);
   if (i === 0) {
     const a = new Alert(); a.title = "ชื่อแมว"; a.addTextField("ชื่อ", st.catName);
     a.addAction("บันทึก"); a.addCancelAction("ยกเลิก");
@@ -3252,6 +3380,8 @@ async function catFlow(data) {
     const now = festivalAt(Date.now());
     const j = await ask("🎉 เทศกาล", `แมวแต่งตัว + ห้องเปลี่ยนตามเทศกาลอัตโนมัติ\nตอนนี้: ${now ? FESTIVALS[now].emoji + " " + FESTIVALS[now].name : "ไม่มีเทศกาล"}\n(เลือก "ลองดู" = ค้างธีมนั้นไว้จนกว่าจะเปลี่ยนกลับเป็นอัตโนมัติ)`, opts.map(([k, n]) => ((st.fest || "auto") === k ? "✓ " : "") + n));
     if (j >= 0) st.fest = opts[j][0] === "auto" ? undefined : opts[j][0];
+  } else if (i === 4) {
+    st.look = st.look === "classic" ? "gemini" : "classic";
   } else return;
   writeJSON(F_DATA, data);
 }
@@ -3384,6 +3514,7 @@ async function loadAll() {
   data.holdings ||= [];
   data.navs ||= {};
   data.settings = Object.assign({}, DEFAULT_SETTINGS, data.settings || {});
+  data.settings.catColor = GEM.breed(data.settings.catColor);
   if (!data.holdings.length && !Keychain.contains("pw_bk_key")) return { data, S: null, hist: [] };
   const P = await fetchPrices(data);
   const S = compute(data, P);
@@ -3437,6 +3568,7 @@ async function appMenu() {
       const j = await ask("พรีวิว", null, fams.map((f) => f[1]));
       if (j >= 0) {
         const [fam, , fn] = fams[j];
+        await loadGem(gst);
         const w = buildWidget(S, hist, fam, gst);
         if (typeof w[fn] === "function") await w[fn]();
         else await info("พรีวิวไม่ได้", "Scriptable เวอร์ชันนี้ยังพรีวิวล็อกสกรีนไม่ได้ ให้เพิ่ม widget ที่หน้าจอล็อกเพื่อดูได้เลย");
@@ -3452,6 +3584,7 @@ if (config.runsInWidget || config.runsInAccessoryWidget) {
   let w;
   try {
     const { data, S, hist } = await loadAll();
+    await loadGem(data.settings);
     w = buildWidget(S, hist, config.widgetFamily, gameSettings(data));
     if (!data.sample) { await maybeBrief(S, gameSettings(data)); await maybeAlerts(data, S); }
   } catch (e) {
